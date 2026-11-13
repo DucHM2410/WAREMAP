@@ -40,7 +40,7 @@
 }
 
 .settings-connection-intro h2 {
-  color: #192c45;
+  color: #14383D;
   font-size: 15px;
 }
 
@@ -96,7 +96,7 @@
 }
 
 .settings-oa-card__title h3 {
-  color: #192c45;
+  color: #14383D;
   font-size: 15px;
 }
 
@@ -292,7 +292,7 @@
 
 .settings-trial__title h2 {
   font-size: 16px;
-  color: #192c45;
+  color: #14383D;
 }
 
 .settings-trial__note {
@@ -348,7 +348,7 @@
 }
 
 .settings-metric > strong {
-  color: #192c45;
+  color: #14383D;
   font-size: 26px;
   line-height: 1.2;
 }
@@ -437,7 +437,7 @@
 }
 
 .settings-plan-card__top strong {
-  color: #192c45;
+  color: #14383D;
   font-size: 16px;
 }
 
@@ -586,7 +586,7 @@
 
 .settings-stepper strong {
   min-width: 18px;
-  color: #192c45;
+  color: #14383D;
   text-align: center;
 }
 

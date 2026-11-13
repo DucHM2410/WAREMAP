@@ -884,7 +884,7 @@
   --roi-card: #ffffff;
   --roi-border: #dce5eb;
   --roi-muted: #697c8d;
-  --roi-green: #087e8b;
+  --roi-green: #014F58;
   --roi-cyan: #3b82a0;
 }
 
@@ -991,7 +991,7 @@
 .roi-report__table-icon.is-cyan {
   border-color: #cce8eb;
   background: #edf8f8;
-  color: #087e8b;
+  color: #014F58;
 }
 
 .roi-report__kpi.is-indigo .roi-report__kpi-icon,

@@ -29,7 +29,7 @@ import { Badge, Brand, Button, SearchInput } from "./ui"
 import { canAccessScreen } from "./access"
 import "./sidebar.css"
 import "./business-ui.css"
-import waremapLogo from "../assets/brand/waremap-logo.jpg"
+import waremapLogo from "../assets/brand/waremap-logo.png"
 
 
 interface NavItem {

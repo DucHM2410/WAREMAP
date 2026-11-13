@@ -19,6 +19,7 @@ import { withSitePhotos } from "./sitePhotos"
 import { useSiteMotion } from "./useSiteMotion"
 import "./site-motion.css"
 import { WarehouseShowcase } from "./WarehouseShowcase"
+import "./home-design.css"
 
 export function MiniMap({ highlight = "A2" }: { highlight?: string }) {
   return (
@@ -41,9 +42,9 @@ export function MiniMap({ highlight = "A2" }: { highlight?: string }) {
   )
 }
 
-const accentPhrase = "bản đồ 3D"
-
 function renderTitle(title: string) {
+  const accentPhrase = ["bản đồ 3D", "kho 3D"].find(phrase => title.includes(phrase))
+  if (!accentPhrase) return title
   const index = title.indexOf(accentPhrase)
 
   if (index === -1) return title
@@ -142,7 +143,7 @@ export function PublicSite({
   const industryHero = page === "mom" || page === "cosmetics"
 
   return (
-    <div ref={siteRef} className={`wm-site wm-photo-site ${embedded ? "wm-site-embedded" : ""}`} data-motion={motionPaused || embedded ? "paused" : "on"}>
+    <div ref={siteRef} className={`wm-site wm-photo-site ${embedded ? "wm-site-embedded" : ""}`} data-public-page={page} data-motion={motionPaused || embedded ? "paused" : "on"}>
       <PublicHeader
         page={page}
         navigate={navigate}
@@ -206,6 +207,7 @@ export function PublicSite({
             )}
           </div>
           <div className="wm-hero-art">
+            {page === "home" && <div className="wm-visual-caption"><span><i /> KHÔNG GIAN KHO CỦA BẠN</span><span>TRỰC QUAN TỪNG VỊ TRÍ</span></div>}
             {page === "home" || page === "solution" ? <WarehouseShowcase notification={page === "home"}/> : <EditableImage src={current.image} alt={current.imageAlt} priority />}
             {!embedded && (
               <button className="wm-motion-toggle" onClick={() => setMotionPaused(!motionPaused)} aria-pressed={motionPaused}>
@@ -215,12 +217,13 @@ export function PublicSite({
             )}
           </div>
         </section>
+        {page === "home" && <div className="wm-capability-strip" aria-label="Ba bước vận hành với WareMap">{[{icon:MapPin,title:"Biết hàng ở đâu",detail:"Định vị đến từng kệ · tầng · ô"},{icon:ScanLine,title:"Kiểm tra đúng lô",detail:"Đối chiếu vị trí và mã thùng"},{icon:Truck,title:"Theo dõi đến nơi",detail:"Rõ tiến trình chuyển giữa các kho"}].map(({icon:Icon,title,detail},index)=><div key={title}><span className="wm-capability-icon"><Icon size={21}/></span><span><strong>{title}</strong><small>{detail}</small></span><b aria-hidden="true">0{index+1}</b></div>)}</div>}
         {page === "home" && <>
           <style>{`
-            .wm-site .wm-zalo-preview{position:absolute;right:16px;bottom:62px;max-width:260px;padding:18px;background:white;border:1px solid #dbeafe;border-radius:16px;box-shadow:0 16px 40px #192c4520;color:#192c45}
+            .wm-site .wm-zalo-preview{position:absolute;right:16px;bottom:62px;max-width:260px;padding:18px;background:white;border:1px solid #dbeafe;border-radius:16px;box-shadow:0 16px 40px #192c4520;color:#14383D}
             .wm-zalo-preview strong{color:#0876dd}.wm-zalo-preview small{font-weight:400;color:#64748b;margin-left:8px}.wm-zalo-preview p{font-size:14px;margin:8px 0}.wm-zalo-preview span{font-size:12px}
             .wm-advisor-section{padding-block:56px}.wm-advisor-section h2{font-size:clamp(24px,3vw,36px);margin:12px 0}.wm-advisor-section>p{color:#64748b;max-width:760px;line-height:1.8}
-            .wm-value-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}.wm-value-card{display:flex;flex-direction:column;text-align:left;border:1px solid #e2e8f0;border-radius:15px;padding:24px;background:#fff;box-shadow:0 2px 4px #18354303}.wm-value-card p{font-size:13px;line-height:1.8;color:#64748b;margin:0 0 20px}.wm-value-card h3{font-size:19px;color:#192c45;line-height:1.5;margin:14px 0 10px}.wm-value-card .wm-value-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#eaf3ff;color:#0b57c7}.wm-value-card .wm-value-problem{font-size:11px;color:#64748b;margin-top:14px}.wm-value-card .wm-value-flow{margin-top:auto;padding:12px;background:#f5f9ff;border-radius:9px;color:#334155;font-size:12px;line-height:1.9;border:1px solid #e5edf7}.wm-value-card .wm-value-flow b{font-size:10px;display:block;color:#64748b;font-weight:500}.wm-advisor-note{font-size:12px;margin-top:20px}
+            .wm-value-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}.wm-value-card{display:flex;flex-direction:column;text-align:left;border:1px solid #e2e8f0;border-radius:15px;padding:24px;background:#fff;box-shadow:0 2px 4px #18354303}.wm-value-card p{font-size:13px;line-height:1.8;color:#64748b;margin:0 0 20px}.wm-value-card h3{font-size:19px;color:#14383D;line-height:1.5;margin:14px 0 10px}.wm-value-card .wm-value-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#E7F2F1;color:#014F58}.wm-value-card .wm-value-problem{font-size:11px;color:#64748b;margin-top:14px}.wm-value-card .wm-value-flow{margin-top:auto;padding:12px;background:#F5F9F8;border-radius:9px;color:#334155;font-size:12px;line-height:1.9;border:1px solid #e5edf7}.wm-value-card .wm-value-flow b{font-size:10px;display:block;color:#64748b;font-weight:500}.wm-advisor-note{font-size:12px;margin-top:20px}
             @media(max-width:700px){.wm-value-grid{grid-template-columns:1fr}.wm-site .wm-zalo-preview{position:relative;right:auto;bottom:auto;max-width:none;margin:12px 0}.wm-advisor-section{padding-block:32px}}
           `}</style>
           <section className="wm-section wm-advisor-section" aria-labelledby="wm-value-title" style={{textAlign:"center"}}>

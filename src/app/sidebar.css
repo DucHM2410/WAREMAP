@@ -8,11 +8,11 @@
 .workspace .sidebar .nav-group { margin-top:12px; }
 .workspace .sidebar .nav-caption { display:block; padding:0 12px; margin-bottom:8px; font-size:10px; letter-spacing:1px; color:#8b9aaf; }
 .workspace .sidebar .nav-item { min-height:38px; padding:9px 12px; gap:12px; font-size:12.5px; line-height:1.4; border-radius:9px; margin-bottom:2px; }
-.workspace .sidebar .nav-item.active { background:#edf4ff; color:#2155cd; }
+.workspace .sidebar .nav-item.active { background:#E7F2F1; color:#2155cd; }
 .workspace .sidebar .sidebar-footer { margin-top:auto; border-top:1px solid #e2e8f0; padding-top:14px; }
 .sidebar-account { width:100%; display:flex; align-items:center; gap:10px; text-align:left; border:0; border-radius:10px; background:transparent; padding:10px 6px; color:#183153; }
 .sidebar-account:hover { background:#f1f5fb; }
-.sidebar-account-avatar { width:36px; height:36px; flex-shrink:0; border-radius:10px; display:grid; place-items:center; color:#2155cd; background:#edf4ff; }
+.sidebar-account-avatar { width:36px; height:36px; flex-shrink:0; border-radius:10px; display:grid; place-items:center; color:#2155cd; background:#E7F2F1; }
 .sidebar-account-copy { display:grid; gap:4px; flex:1; min-width:0; }
 .sidebar-account-copy strong { font-size:12px; }
 .sidebar-account-copy small { font-size:11px; color:#64748b; }

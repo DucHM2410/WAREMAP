@@ -123,7 +123,7 @@ export default function Warehouse() {
   const [demoIndustry,setDemoIndustry] = useState<Industry>(workspaceConfig.id)
   const isGuest = accessMode !== "authenticated"
   const config = useMemo(() => isGuest
-    ? { ...INDUSTRIES[demoIndustry], primaryColor: "#0B57C7" }
+    ? { ...INDUSTRIES[demoIndustry], primaryColor: "#014F58" }
     : workspaceConfig, [isGuest, demoIndustry, workspaceConfig])
   const demo = useMemo(()=>isGuest ? guestData(seed(config),branches[0]) : null,[isGuest,config])
   const data = demo ?? workspaceData
@@ -224,7 +224,7 @@ export default function Warehouse() {
   const categories = ["Chưa phân nhóm", "Đồ chơi", "Sữa", "Bỉm", "Mỹ phẩm", ...config.sampleCategories].filter((value,index,all)=>all.indexOf(value)===index)
   const labelKey = (id: string) => `${config.id}|${warehouse}|${id}`
   const categoryOf = (r: Rack) => rackLabels[labelKey(r.id)]?.category || "Chưa phân nhóm"
-  const categoryColor = (r: Rack) => ["#94a3b8","#8b5cf6","#db2777","#f59e0b","#0891b2","#2563eb","#059669"][Math.max(0,categories.indexOf(categoryOf(r))) % 7]
+  const categoryColor = (r: Rack) => ["#94a3b8","#8b5cf6","#014F58","#f59e0b","#014F58","#014F58","#059669"][Math.max(0,categories.indexOf(categoryOf(r))) % 7]
   const setRackLabel = (r: Rack, patch: Partial<{category: string; full: boolean}>) => {
     const previous = rackLabels[labelKey(r.id)] ?? {category:categoryOf(r),full:false}
     const next = {...rackLabels, [labelKey(r.id)]:{...previous,...patch}}
@@ -360,6 +360,8 @@ export default function Warehouse() {
   const plan = (
     <div
       className="rack-plan"
+      role="group"
+      aria-label="Mặt bằng kho nhìn từ trên xuống"
       onPointerMove={(e) => {
         if (!editing || !drag.current) return
         if (!drag.current.moved) {
@@ -398,6 +400,7 @@ export default function Warehouse() {
           key={r.id}
           className={`plan-rack ${activeId === r.id ? "chosen" : ""}`}
           aria-label={`Chọn ${r.name}`}
+          aria-pressed={activeId === r.id}
           style={{
             left: `${((r.x + 8) / 16) * 100}%`,
             top: `${((r.z + 6) / 14) * 100}%`,
@@ -538,7 +541,7 @@ export default function Warehouse() {
                 className="list-choice"
                 onClick={() => locateProduct(p,0,true)}
               >
-                <MapPin size={18} color="#087e8b" />
+                <MapPin size={18} color="#014F58" />
                 <div>
                   <strong className="tiny">
                     {p.name} · {p.variant}
@@ -743,12 +746,14 @@ export default function Warehouse() {
               <Button variant={panView?"primary":"ghost"} disabled={view!=="3d"} aria-pressed={panView} onClick={()=>{setPanView(value=>!value);setTool("select")}}><Move size={13}/>{panView?"Đang dịch góc nhìn":"Dịch góc nhìn"}</Button>
               <Button
                 variant={view === "plan" ? "primary" : "ghost"}
-                onClick={() => { setLocateRequest(null); setView("plan") }}
+                aria-pressed={view === "plan"}
+                onClick={() => { setLocateRequest(null); setFocusedRack(null); setView("plan") }}
               >
                 Từ trên xuống
               </Button>
               <Button
                 variant={view === "3d" ? "primary" : "ghost"}
+                aria-pressed={view === "3d"}
                 onClick={() => setView("3d")}
               >
                 <Box size={13} />

@@ -7,7 +7,7 @@ import {
 } from "react"
 import { createPortal } from "react-dom"
 import { useApp } from "./store"
-import waremapLogo from "../assets/brand/waremap-logo.jpg"
+import waremapLogo from "../assets/brand/waremap-logo.png"
 export function Button({
   children,
   variant = "primary",

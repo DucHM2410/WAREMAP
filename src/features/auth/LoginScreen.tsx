@@ -32,9 +32,9 @@ export default function Login() {
   return (
     <div className="auth-page auth-real-login">
       <style>{`
-        body .auth-page.auth-real-login{--industry-primary:#0B57C7;--industry-accent:#1685F9;--industry-soft:#EAF3FF;--industry-tint:#F5F9FF;--teal:#0B57C7;--navy:#192C45}
-        body .auth-real-login .button.primary{background:#0B57C7;color:white}body .auth-real-login .button.primary:hover{background:#0846A6}
-        body .auth-real-login .button.ghost,body .auth-real-login .demo-account small{color:#0B57C7}body .auth-real-login .button.ghost:hover{background:#EAF3FF}
+        body .auth-page.auth-real-login{--industry-primary:#014F58;--industry-accent:#F96D09;--industry-soft:#E7F2F1;--industry-tint:#F5F9F8;--teal:#014F58;--navy:#14383D}
+        body .auth-real-login .button.primary{background:#014F58;color:white}body .auth-real-login .button.primary:hover{background:#003D44}
+        body .auth-real-login .button.ghost,body .auth-real-login .demo-account small{color:#014F58}body .auth-real-login .button.ghost:hover{background:#E7F2F1}
         .auth-real-login .auth-story{justify-content:flex-start;gap:36px;padding:48px clamp(28px,4vw,64px);align-self:start;min-height:100vh}
         .auth-real-login .auth-story h1{font-size:clamp(28px,3vw,42px);font-weight:650;max-width:520px;margin-bottom:16px}
         .auth-real-login .auth-story .auth-story-intro{max-width:480px;font-size:14px;line-height:1.8}
@@ -43,7 +43,7 @@ export default function Login() {
         .auth-real-photo>img{width:100%;height:210px;object-fit:cover;object-position:center 43%;display:block}
         .auth-real-photo>span{position:absolute;bottom:0;left:0;right:0;padding:30px 18px 14px;background:linear-gradient(transparent,#0f233de6);font-size:12px;color:#fff}
         .auth-real-screen{position:relative;margin:-22px 0 0 28px;border:6px solid #ffffff;border-radius:14px;background:#fff;box-shadow:0 20px 45px #05172a55;overflow:hidden}
-        .auth-real-screen>header{display:flex;align-items:center;gap:7px;padding:9px 12px;color:#192c45;background:#f5f9ff;font-size:11px;font-weight:600}
+        .auth-real-screen>header{display:flex;align-items:center;gap:7px;padding:9px 12px;color:#14383D;background:#F5F9F8;font-size:11px;font-weight:600}
         .auth-real-screen>header i{width:7px;height:7px;border-radius:50%;background:#22c55e}
         .auth-real-screen>img{display:block;width:100%;height:auto;aspect-ratio:1265/712;object-fit:contain;background:#edf3f5}
         .auth-real-login .auth-story .auth-real-caption{font-size:11px;line-height:1.8;color:#bacde5;margin:16px 0 0;max-width:none}

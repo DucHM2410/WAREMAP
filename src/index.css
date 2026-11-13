@@ -4,28 +4,28 @@
 
 /* ── Industry themes ─────────────────────────────────────────────────────── */
 body {
-  --industry-primary: #087e8b;
+  --industry-primary: #014F58;
   --industry-accent: #f59e0b;
   --industry-soft: #eef7f8;
   --industry-tint: #f5f7fa;
 }
 
 body.industry-mom {
-  --industry-primary: #db2777;
-  --industry-accent: #7c3aed;
-  --industry-soft: #fdf2f8;
+  --industry-primary: #014F58;
+  --industry-accent: #F96D09;
+  --industry-soft: #E7F2F1;
   --industry-tint: #fdf7fa;
-  --teal: #db2777;
+  --teal: #014F58;
   --navy: #5b1b3f;
   background: #fdf7fa;
 }
 
 body.industry-cosmetics {
-  --industry-primary: #0891b2;
-  --industry-accent: #2563eb;
-  --industry-soft: #ecfeff;
+  --industry-primary: #014F58;
+  --industry-accent: #014F58;
+  --industry-soft: #E7F2F1;
   --industry-tint: #f2fbfc;
-  --teal: #0891b2;
+  --teal: #014F58;
   --navy: #0e4a5c;
   background: #f2fbfc;
 }
@@ -263,7 +263,7 @@ body.industry-cosmetics .nav-item.nav-cta.active {
 }
 
 .industry-card {
-  --card-primary: #0891b2;
+  --card-primary: #014F58;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -993,7 +993,7 @@ body.industry-cosmetics .nav-item.nav-cta.active {
 }
 
 /* Focused warehouse workspace */
-body { --industry-primary: #DB2777; --industry-accent: #7C3AED; --industry-soft: #FDF2F8; }
+body { --industry-primary: #014F58; --industry-accent: #F96D09; --industry-soft: #E7F2F1; }
 .header-industry-pill { display:flex; align-items:center; gap:8px; flex-shrink:0; padding:10px 14px; border:1px solid color-mix(in srgb,var(--industry-primary) 30%,white); border-radius:24px; background:var(--industry-soft); color:var(--industry-primary); font-weight:700; font-size:12px; }
 .industry-pill { border-color:color-mix(in srgb,var(--industry-primary) 30%,white); }
 .today-hero__actions>.button.primary { min-height:50px; padding:14px 20px; font-size:14px; }
@@ -1042,7 +1042,7 @@ body { --industry-primary: #DB2777; --industry-accent: #7C3AED; --industry-soft:
 .preview-alert p,.preview-notification p { font-size:10px; margin-top:4px; }
 .preview-alert-icon { padding:8px; background:#fff7ed; color:#d97706; border-radius:10px; }
 .preview-notification { margin:12px -30px -30px auto; }
-.preview-notification>span { background:#1675ed; color:white; padding:8px 12px; font-weight:800; border-radius:10px; }
+.preview-notification>span { background:#014F58; color:white; padding:8px 12px; font-weight:800; border-radius:10px; }
 .usp-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin-top:35px; }
 .usp-card { padding:28px; background:#fbfcfe; border:1px solid #e4e9ef; border-radius:20px; overflow:hidden; }
 .usp-number { color:#8793a5; font-size:10px; letter-spacing:1.3px; font-weight:600; }
@@ -1058,7 +1058,7 @@ body { --industry-primary: #DB2777; --industry-accent: #7C3AED; --industry-soft:
 .transit-art span.done { background:var(--industry-primary); color:white; border:0; }
 .zalo-phone { width:230px; padding:12px; border:5px solid #25344c; border-radius:24px 24px 0 0; background:white; transform:translateY(26px); height:230px; box-shadow:0 12px 30px #25344c18; font-size:12px; }
 .phone-camera { height:5px; width:55px; background:#25344c; border-radius:9px; margin:0 auto 15px; }
-.zalo-phone>strong { display:flex; justify-content:space-between; color:#1675ed; }
+.zalo-phone>strong { display:flex; justify-content:space-between; color:#014F58; }
 .zalo-phone small { font-size:9px; color:#738296; }
 .zalo-bubble { margin-top:18px; padding:12px; background:#edf5ff; border-radius:10px; line-height:1.9; font-size:10px; }
 .zalo-bubble p { font-size:9px; }
@@ -1101,11 +1101,11 @@ body { --industry-primary: #DB2777; --industry-accent: #7C3AED; --industry-soft:
 /* Official WareMap identity — October 2026 brand specification. */
 :root, body {
   font-family:'Be Vietnam Pro',system-ui,sans-serif;
-  --ink:#192C45; --navy:#192C45; --muted:#64748B; --line:#E2E8F0; --bg:#F5F9FF; --teal:#0B57C7;
-  --industry-primary:#0B57C7; --industry-accent:#1685F9; --industry-soft:#EAF3FF; --industry-tint:#F5F9FF;
-  color:#334155; background:#F5F9FF;
+  --ink:#14383D; --navy:#14383D; --muted:#64748B; --line:#E2E8F0; --bg:#F5F9F8; --teal:#014F58;
+  --industry-primary:#014F58; --industry-accent:#F96D09; --industry-soft:#E7F2F1; --industry-tint:#F5F9F8;
+  color:#334155; background:#F5F9F8;
 }
-h1,h2 { color:#192C45; } h3 { color:#243B57; }
+h1,h2 { color:#14383D; } h3 { color:#243B57; }
 .brand.brand-logo { display:inline-flex; width:180px; height:45px; position:relative; overflow:hidden; align-items:center; justify-content:center; flex-shrink:0; }
 .brand-logo img { width:110%; height:auto; max-width:none; flex-shrink:0; object-fit:contain; }
 .sidebar .brand.brand-logo { width:180px; height:42px; }
@@ -1113,15 +1113,15 @@ h1,h2 { color:#192C45; } h3 { color:#243B57; }
 .auth-story .brand-logo img { filter:grayscale(1) invert(1); mix-blend-mode:multiply; }
 body.industry-mom .button.primary, body.industry-cosmetics .button.primary { background:var(--industry-primary); color:#fff; }
 body.industry-mom .button.primary:hover, body.industry-cosmetics .button.primary:hover { background:color-mix(in srgb,var(--industry-primary) 85%,black); }
-body .button.secondary { border-color:#c5d8f2; color:#0B57C7; background:white; }
-body .button.secondary:hover { background:#EAF3FF; }
-body .eyebrow { color:#0B57C7; }
-body .workspace-name { background:#F5F9FF; }
-body .industry-pill,body .header-industry-pill { background:#EAF3FF; color:#0B57C7; border-color:#cfe2fa; }
+body .button.secondary { border-color:#c5d8f2; color:#014F58; background:white; }
+body .button.secondary:hover { background:#E7F2F1; }
+body .eyebrow { color:#014F58; }
+body .workspace-name { background:#F5F9F8; }
+body .industry-pill,body .header-industry-pill { background:#E7F2F1; color:#014F58; border-color:#cfe2fa; }
 body.industry-mom .nav-item.active,body.industry-cosmetics .nav-item.active { background:var(--industry-soft); color:var(--industry-primary); }
-body .nav-item.nav-cta { background:#0B57C7; color:white; }
+body .nav-item.nav-cta { background:#014F58; color:white; }
 .website-editor-link { flex-shrink:0; border:1px solid #d7e6fa; margin-top:10px; }
-body .auth-story { background:linear-gradient(145deg,#192C45,#0B3677); }
+body .auth-story { background:linear-gradient(145deg,#14383D,#0B3677); }
 body .auth-story p { color:#bacde5; }
 body .auth-story h1 { color:#FFFFFF; }
 @media(max-width:960px) and (min-width:701px) { .sidebar .brand.brand-logo { width:160px; } }
@@ -1235,9 +1235,18 @@ body .auth-story h1 { color:#FFFFFF; }
 @media (prefers-reduced-motion: reduce) { .workspace .sidebar, .workspace .workspace-main { transition: none; } }
 @media print { .workspace .workspace-main { margin-left: 0; } }
 /* Keep industry cues visible above the shared WareMap brand defaults. */
-body.industry-mom { --industry-primary:#DB2777; --industry-accent:#7C3AED; --industry-soft:#FDF2F8; --industry-tint:#FDF7FA; --teal:#DB2777; --bg:#FDF7FA; background:var(--industry-tint); }
-body.industry-cosmetics { --industry-primary:#0891B2; --industry-accent:#2563EB; --industry-soft:#ECFEFF; --industry-tint:#F2FBFC; --teal:#0891B2; --bg:#F2FBFC; background:var(--industry-tint); }
+body.industry-mom { --industry-primary:#014F58; --industry-accent:#F96D09; --industry-soft:#E7F2F1; --industry-tint:#FDF7FA; --teal:#014F58; --bg:#FDF7FA; background:var(--industry-tint); }
+body.industry-cosmetics { --industry-primary:#014F58; --industry-accent:#014F58; --industry-soft:#E7F2F1; --industry-tint:#F2FBFC; --teal:#014F58; --bg:#F2FBFC; background:var(--industry-tint); }
 body:is(.industry-mom,.industry-cosmetics) :is(.industry-pill,.header-industry-pill,.workspace-name) { background:var(--industry-soft);color:var(--industry-primary);border-color:color-mix(in srgb,var(--industry-primary) 25%,white); }
 body:is(.industry-mom,.industry-cosmetics) .nav-item.nav-cta { background:var(--industry-primary);color:white; }
 body:is(.industry-mom,.industry-cosmetics) :is(.button.secondary,.eyebrow) { color:var(--industry-primary); }
 body:is(.industry-mom,.industry-cosmetics) .button.secondary:hover { background:var(--industry-soft); }
+
+/* Unified WareMap identity */
+:root,body,body.industry-mom,body.industry-cosmetics{--industry-primary:#014F58;--industry-accent:#F96D09;--industry-soft:#E7F2F1;--industry-tint:#F5F9F8;--teal:#014F58;--navy:#14383D}
+.auth-story,.wm-footer{background:#014F58}
+.auth-story .brand-logo,.wm-footer .brand-logo{background:white;mix-blend-mode:normal;border-radius:8px}
+.auth-story .brand-logo img,.wm-footer .brand-logo img{filter:none;mix-blend-mode:normal}
+.header-industry-pill,.industry-pill{box-shadow:inset 3px 0 #F96D09}
+.business-ui .app-header{border-bottom-color:#F96D09}
+.business-ui .today-hero{border-left-color:#F96D09}

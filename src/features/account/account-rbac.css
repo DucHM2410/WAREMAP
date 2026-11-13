@@ -483,7 +483,7 @@
 .account-rbac__avatar.is-manager {
   border-color: #cce8eb;
   background: #edf8f8;
-  color: #087e8b;
+  color: #014F58;
 }
 
 .account-rbac__avatar.is-warehouse {
@@ -511,7 +511,7 @@
 .account-rbac__role.is-manager {
   border-color: #cce8eb;
   background: #edf8f8;
-  color: #087e8b;
+  color: #014F58;
 }
 
 .account-rbac__role.is-warehouse {

@@ -1,5 +1,5 @@
 
-.public-flow { min-height:100vh; background:linear-gradient(125deg,#f7faff 0%,#eff5ff 55%,#f9fbff 100%); color:#183153; }
+.public-flow { min-height:100vh; background:linear-gradient(125deg,#f7faff 0%,#EDF5F4 55%,#f9fbff 100%); color:#183153; }
 .public-flow-header { background:#fff; border-bottom:1px solid #e3eaf4; }
 .public-flow-header>div { max-width:1184px; margin:auto; padding:20px 24px; display:flex; justify-content:space-between; align-items:center; gap:20px; }
 .public-flow-header .brand-logo img { width:166px; height:42px; object-fit:contain; }
@@ -17,7 +17,7 @@
 .public-flow-intro>p { color:#52657c; font-size:16px; line-height:1.8; max-width:720px; }
 .registration-layout { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:32px; align-items:start; }
 .registration-plan,.registration-form-card { border:1px solid #dce5f0; border-radius:20px; padding:32px; background:white; box-shadow:0 8px 32px #17315304; min-width:0; }
-.registration-plan { background:linear-gradient(150deg,#edf4ff,#fff); }
+.registration-plan { background:linear-gradient(150deg,#E7F2F1,#fff); }
 .registration-plan-top { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
 .registration-plan-tag { font-size:11px; color:#1e40af; background:#dbeafe; padding:5px 9px; border-radius:99px; }
 .registration-plan h2 { font-size:27px; margin:18px 0 4px; }
@@ -102,9 +102,9 @@
 /* Public pages keep the home brand palette regardless of the saved business industry. */
 .public-flow,
 .public-flow-dialog{
-  --industry-primary:var(--wm-blue,#0B57C7);
-  --industry-accent:var(--wm-bright,#1685F9);
-  --industry-soft:#EAF3FF;
-  --industry-tint:#F5F9FF;
-  --teal:var(--wm-blue,#0B57C7);
+  --industry-primary:var(--wm-blue,#014F58);
+  --industry-accent:var(--wm-bright,#F96D09);
+  --industry-soft:#E7F2F1;
+  --industry-tint:#F5F9F8;
+  --teal:var(--wm-blue,#014F58);
 }
