@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: waremap-backend
+  datasource:
+    url: ${WAREMAP_DB_URL:jdbc:postgresql://127.0.0.1:5432/waremap_local}
+    username: ${WAREMAP_DB_USER:waremap_backend}
+    password: ${WAREMAP_DB_PASSWORD}
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-components: always
+      show-details: never

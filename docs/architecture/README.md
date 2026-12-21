@@ -8,9 +8,9 @@ WareMap được viết bằng TypeScript, xây dựng giao diện với React 1
 
 ## Nội dung thuyết trình cho hình 2
 
-Nhóm phát triển bằng Vite trên máy lập trình. Khi code được push hoặc merge lên nhánh main của GitHub, GitHub Actions cài dependencies, kiểm tra TypeScript và build ứng dụng. Thư mục dist được phát hành lên GitHub Pages. Người dùng truy cập link HTTPS để tải ứng dụng và chạy trên trình duyệt của mình.
+Nhóm phát triển bằng Vite trên máy lập trình. Khi code được push hoặc merge lên nhánh main của GitHub, GitHub Actions cài dependencies, kiểm tra TypeScript và build ứng dụng trong `frontend/`. Kết quả ở `frontend/dist/` được phát hành lên GitHub Pages. Người dùng truy cập link HTTPS để tải ứng dụng và chạy trên trình duyệt của mình.
 
-Dữ liệu thao tác lưu tại từng trình duyệt; người dùng mở cùng website chưa có nghĩa là cùng xem một cơ sở dữ liệu. Node.js 22 và Ubuntu runner được dùng trong quá trình build trên GitHub Actions, không phải server nghiệp vụ đang chạy cho khách hàng.
+Dữ liệu thao tác trong bản demo lưu tại từng trình duyệt. Workflow GitHub Actions hiện build frontend trên Ubuntu với Node.js 24.13.1 từ `.nvmrc`. Hai hình minh họa ghi lại cấu hình demo ở thời điểm tạo.
 
 ## Giới hạn cần nói đúng khi báo cáo
 
@@ -22,8 +22,8 @@ Dữ liệu thao tác lưu tại từng trình duyệt; người dùng mở cùn
 
 ## Căn cứ trong repository
 
-- package.json: công nghệ và dependencies.
-- src/main.tsx, src/app/store.tsx: ứng dụng React và lưu trữ LocalStorage.
-- src/features/putaway/ScanInput.tsx, src/features/putaway/readQrImage.ts: đọc QR.
-- vite.config.ts: môi trường phát triển và build.
-- .github/workflows/deploy-pages.yml: CI/CD từ main lên GitHub Pages.
+- `frontend/package.json` khai báo công nghệ và dependencies.
+- `frontend/src/main.tsx` và `frontend/src/app/store.tsx` là điểm vào của React và phần lưu trữ LocalStorage.
+- `frontend/src/features/putaway/ScanInput.tsx` và `frontend/src/features/putaway/readQrImage.ts` phục vụ đọc QR.
+- `frontend/vite.config.ts` cấu hình môi trường phát triển và build.
+- `.github/workflows/deploy-pages.yml` triển khai từ main lên GitHub Pages.

@@ -11,11 +11,11 @@
   //
   // Only list files that affect the *toolchain or dependency tree* here —
   // NOT application source files. Vite's dev server already watches
-  // application code (src/**/*) and config (vite.config.ts) via its own HMR
+  // application code (frontend/src/**/*) and config (frontend/vite.config.ts) via HMR
   // pipeline, so including them here would cause a redundant full restart.
   "installOn": [
-    "package.json",
-    "pnpm-lock.yaml"
+    "frontend/package.json",
+    "frontend/pnpm-lock.yaml"
   ],
   // Files whose changes trigger only a dev server restart (no install).
   "restartOn": []

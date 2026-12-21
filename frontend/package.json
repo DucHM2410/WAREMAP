@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "test": "node --import ./tests/register-ts.mjs --test tests/*.test.mjs",
     "dev": "vite",
