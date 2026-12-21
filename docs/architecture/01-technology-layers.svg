@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<rect width="1600" height="900" fill="#F5F8FD"/>
+<rect x="0" y="0" width="1600" height="110" rx="0" fill="#122C49" stroke="none" stroke-width="2"/>
+<text x="48" y="20" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#FFFFFF">WAREMAP  /  CÁC TẦNG CÔNG NGHỆ</text>
+<text x="48" y="70" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#BCD3F2">Kiến trúc bản demo hiện tại • xử lý nghiệp vụ và hiển thị tại trình duyệt</text>
+<rect x="48" y="135" width="1504" height="113" rx="16" fill="#FFFFFF" stroke="#D9E4F2" stroke-width="2"/>
+<rect x="48" y="135" width="105" height="113" rx="16" fill="#0B57C7" stroke="none" stroke-width="2"/>
+<text x="77" y="169" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#FFFFFF">05</text>
+<text x="179" y="148" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#19334E">GIAO DIỆN &amp; TRÌNH BÀY</text>
+<text x="179" y="183" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#0B57C7">React 19 · TypeScript · Tailwind CSS 4 · Lucide React</text>
+<text x="179" y="215" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#58708B">Trang chủ · hai phân hệ · màn hình vận hành · giao diện theo vai trò</text>
+<rect x="48" y="265" width="1504" height="113" rx="16" fill="#FFFFFF" stroke="#D9E4F2" stroke-width="2"/>
+<rect x="48" y="265" width="105" height="113" rx="16" fill="#0B57C7" stroke="none" stroke-width="2"/>
+<text x="77" y="299" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#FFFFFF">04</text>
+<text x="179" y="278" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#19334E">TRỰC QUAN 3D &amp; MÃ QR</text>
+<text x="179" y="313" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#0B57C7">Three.js · React Three Fiber · Drei · qrcode · jsQR</text>
+<text x="179" y="345" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#58708B">Bản đồ và thiết kế kho 3D · tạo QR · đọc QR từ ảnh / camera được hỗ trợ</text>
+<rect x="48" y="395" width="1504" height="113" rx="16" fill="#FFFFFF" stroke="#D9E4F2" stroke-width="2"/>
+<rect x="48" y="395" width="105" height="113" rx="16" fill="#0B57C7" stroke="none" stroke-width="2"/>
+<text x="77" y="429" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#FFFFFF">03</text>
+<text x="179" y="408" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#19334E">NGHIỆP VỤ &amp; TRẠNG THÁI</text>
+<text x="179" y="443" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#0B57C7">TypeScript · React Context · React Hooks</text>
+<text x="179" y="475" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#58708B">Tồn kho · lô / hạn dùng · FEFO · nhập kệ · chuyển kho · phân quyền demo</text>
+<rect x="48" y="525" width="1504" height="113" rx="16" fill="#FFFFFF" stroke="#D9E4F2" stroke-width="2"/>
+<rect x="48" y="525" width="105" height="113" rx="16" fill="#0B57C7" stroke="none" stroke-width="2"/>
+<text x="77" y="559" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#FFFFFF">02</text>
+<text x="179" y="538" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#19334E">DỮ LIỆU TRÊN THIẾT BỊ</text>
+<text x="179" y="573" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#0B57C7">LocalStorage · JSON · dữ liệu mẫu theo ngành hàng</text>
+<text x="179" y="605" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#58708B">Lưu tại từng trình duyệt · chưa có cơ sở dữ liệu tập trung hoặc đồng bộ</text>
+<rect x="48" y="655" width="1504" height="113" rx="16" fill="#FFFFFF" stroke="#D9E4F2" stroke-width="2"/>
+<rect x="48" y="655" width="105" height="113" rx="16" fill="#0B57C7" stroke="none" stroke-width="2"/>
+<text x="77" y="689" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#FFFFFF">01</text>
+<text x="179" y="668" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#19334E">CÔNG CỤ &amp; HẠ TẦNG</text>
+<text x="179" y="703" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#0B57C7">Vite 8 · npm · Git / GitHub · GitHub Actions · GitHub Pages</text>
+<text x="179" y="735" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#58708B">Biên dịch thành HTML / CSS / JavaScript · triển khai website tĩnh qua HTTPS</text>
+<text x="50" y="808" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#0B57C7">PHẠM VI HIỆN TẠI</text>
+<text x="50" y="839" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="22" font-weight="400" fill="#19334E">Chưa có backend / API nghiệp vụ, đăng nhập thật, thanh toán hay kết nối POS / Zalo thực tế.</text>
+</svg>

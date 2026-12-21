@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<rect width="1600" height="900" fill="#F5F8FD"/>
+<rect x="0" y="0" width="1600" height="110" rx="0" fill="#122C49" stroke="none" stroke-width="2"/>
+<text x="48" y="20" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#FFFFFF">WAREMAP  /  HẠ TẦNG HỆ THỐNG TRIỂN KHAI</text>
+<text x="48" y="70" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#BCD3F2">Luồng phát hành website và nơi thực thi ứng dụng • GitHub Pages</text>
+<text x="48" y="134" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#0B57C7">A. PHÁT TRIỂN &amp; TRIỂN KHAI</text>
+<rect x="48" y="177" width="310" height="180" rx="16" fill="#FFFFFF" stroke="#CBDDF3" stroke-width="2"/>
+<text x="68" y="196" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#19334E">MÁY LẬP TRÌNH</text>
+<text x="68" y="238" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#58708B">React + TypeScript</text>
+<text x="68" y="270" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#58708B">Vite dev server</text>
+<text x="68" y="302" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#58708B">localhost:8443</text>
+<rect x="417" y="177" width="340" height="180" rx="16" fill="#FFFFFF" stroke="#CBDDF3" stroke-width="2"/>
+<text x="437" y="196" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#19334E">GITHUB REPOSITORY</text>
+<text x="437" y="238" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#58708B">DucHM2410 / WAREMAP</text>
+<text x="437" y="270" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#58708B">Push hoặc merge vào main</text>
+<text x="437" y="302" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#58708B">Kích hoạt workflow deploy</text>
+<rect x="816" y="177" width="340" height="180" rx="16" fill="#FFFFFF" stroke="#CBDDF3" stroke-width="2"/>
+<text x="836" y="196" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#19334E">GITHUB ACTIONS</text>
+<text x="836" y="238" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#58708B">Ubuntu runner · Node.js 22</text>
+<text x="836" y="270" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#58708B">npm ci → tsc → Vite build</text>
+<text x="836" y="302" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#58708B">Xuất thư mục dist/</text>
+<rect x="1215" y="177" width="337" height="180" rx="16" fill="#FFFFFF" stroke="#CBDDF3" stroke-width="2"/>
+<text x="1235" y="196" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#19334E">GITHUB PAGES</text>
+<text x="1235" y="238" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#58708B">Nhận artifact từ Actions</text>
+<text x="1235" y="270" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#58708B">Phục vụ HTML / CSS / JS</text>
+<text x="1235" y="302" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#58708B">Website công khai qua HTTPS</text>
+<path d="M358,265 L417,265" stroke="#6F8BAA" stroke-width="3"/><polygon points="417,265 405.2941876694152,270.654551943446 405.2941876694152,259.345448056554" fill="#6F8BAA"/>
+<path d="M757,265 L816,265" stroke="#6F8BAA" stroke-width="3"/><polygon points="816,265 804.2941876694152,270.654551943446 804.2941876694152,259.345448056554" fill="#6F8BAA"/>
+<path d="M1156,265 L1215,265" stroke="#6F8BAA" stroke-width="3"/><polygon points="1215,265 1203.2941876694151,270.654551943446 1203.2941876694151,259.345448056554" fill="#6F8BAA"/>
+<text x="48" y="392" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#0B57C7">B. NGƯỜI DÙNG TRUY CẬP &amp; THAO TÁC</text>
+<rect x="48" y="434" width="1015" height="287" rx="16" fill="#FFFFFF" stroke="#CBDDF3" stroke-width="2"/>
+<text x="72" y="455" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#19334E">TRÌNH DUYỆT CỦA NGƯỜI DÙNG</text>
+<text x="72" y="495" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#58708B">Tải ứng dụng từ GitHub Pages rồi chạy trực tiếp trên thiết bị.</text>
+<rect x="72" y="544" width="450" height="145" rx="16" fill="#EAF2FF" stroke="none" stroke-width="2"/>
+<text x="92" y="560" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#0B57C7">Ứng dụng React</text>
+<text x="92" y="600" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#19334E">Giao diện · nghiệp vụ · phân quyền demo</text>
+<text x="92" y="635" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#19334E">Kho 3D (WebGL) · QR · biểu đồ</text>
+<rect x="581" y="544" width="458" height="145" rx="16" fill="#EAF2FF" stroke="none" stroke-width="2"/>
+<text x="601" y="560" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#0B57C7">LocalStorage của trình duyệt</text>
+<text x="601" y="600" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#19334E">Sản phẩm · lô · vị trí · phiếu chuyển</text>
+<text x="601" y="635" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#19334E">Dữ liệu thay đổi lưu riêng tại thiết bị</text>
+<path d="M522,612 L581,612" stroke="#6F8BAA" stroke-width="3"/><polygon points="581,612 569.2941876694152,617.654551943446 569.2941876694152,606.345448056554" fill="#6F8BAA"/>
+<path d="M1383,357 L1383,481" stroke="#6F8BAA" stroke-width="3"/><polygon points="1383,481 1377.345448056554,469.2941876694152 1388.654551943446,469.2941876694152" fill="#6F8BAA"/>
+<path d="M1383,481 L1063,481" stroke="#6F8BAA" stroke-width="3"/><polygon points="1063,481 1074.7058123305849,475.345448056554 1074.7058123305849,486.654551943446" fill="#6F8BAA"/>
+<rect x="1100" y="544" width="452" height="177" rx="16" fill="#FFF6E8" stroke="#EAD6AF" stroke-width="2"/>
+<text x="1122" y="560" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#95601D">PHẠM VI MÔ PHỎNG</text>
+<text x="1122" y="604" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#795D3A">Chưa có backend / database tập trung</text>
+<text x="1122" y="634" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#795D3A">Chưa đồng bộ dữ liệu giữa thiết bị</text>
+<text x="1122" y="664" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#795D3A">POS · Zalo OA · thanh toán chưa tích hợp</text>
+<rect x="48" y="759" width="1504" height="92" rx="16" fill="#122C49" stroke="none" stroke-width="2"/>
+<text x="72" y="774" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#BCD3F2">ĐỊA CHỈ DEMO CỦA NHÓM</text>
+<text x="72" y="806" dominant-baseline="text-before-edge" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#FFFFFF">https://duchm2410.github.io/WAREMAP/</text>
+</svg>
