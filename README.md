@@ -58,3 +58,11 @@ npm run dev
 ```
 
 Vite mặc định chạy trên cổng `8443`. `npm test` chạy test frontend và `npm run build` tạo thư mục `frontend/dist/`. Frontend hiện dùng dữ liệu demo trên trình duyệt. Việc gọi API Spring Boot sẽ được thực hiện theo từng chức năng.
+
+## Quy ước API dùng chung
+
+- API nghiệp vụ dùng tiền tố `/api/v1`. Backend dùng `ApiResponse<T>` với hai trường `data` và `requestId`. Phản hồi `204 No Content` có body rỗng.
+- `GlobalExceptionHandler` trả `application/problem+json` với `code`, `detail`, `requestId` và `errors` theo trường khi có. Dùng `X-Request-Id` để đối chiếu phản hồi với log. [Spring Problem Details](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html)
+- `PagingRequest` mặc định `page=1`, `size=20` và giới hạn `size` trong khoảng 1–100. `PageResponse<T>` trả `items`, `page`, `size`, `totalItems` và `totalPages`. Mỗi chức năng quyết định thứ tự sắp xếp và dùng cùng phạm vi quyền, bộ lọc cho dữ liệu lẫn số đếm.
+- Các lớp backend dùng chung nằm ở `backend/src/main/java/vn/waremap/backend/common/`. Frontend dùng `apiGet`, `ApiError` và `PageResponse` từ `frontend/src/shared/api/client.ts`. Vite chuyển tiếp `/api/v1` tới backend local trên cổng `8080`. Nếu backend chạy ở cổng khác, đặt `WAREMAP_API_PROXY_TARGET` trước khi chạy Vite.
+- Mở route và bổ sung xác thực khi từng module bắt đầu triển khai.
