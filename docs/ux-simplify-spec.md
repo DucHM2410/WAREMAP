@@ -446,19 +446,19 @@ Bắt buộc có, theo thứ tự đọc:
 
 | Màn mới | Tệp hiện tại | Việc cần làm |
 |---|---|---|
-| Khung + menu | `src/app/Shell.tsx` | Rút menu còn 5 + Công cụ; bỏ breadcrumb nhóm; tab bar mobile; chip mạng |
-| Điều hướng/route | `src/app/App.tsx`, `src/app/model.ts` | Thêm mã màn mới, bảng quyền theo 4 vai trò, chặn route |
-| S1 Tổng quan | `src/features/dashboard/DashboardScreen.tsx` | Bỏ KPI/biểu đồ trang trí; còn 3 khối + cảnh báo cận hạn nổi bật |
-| S2–S3 Tìm hàng | `src/features/inventory/InventoryScreen.tsx` (bảng) + `src/features/builder/BuilderScreen.tsx` (bản đồ) | Tách "tìm" khỏi "bảng"; thẻ kết quả mới; bản đồ chế độ đơn giản |
-| S4–S7 Lấy hàng | `src/features/scanner/MobileScannerScreen.tsx` | Bỏ chọn kệ/tầng/ô bằng dropdown; thêm chỉ đường, beep/rung, chặn khi sai |
-| S8–S10 Nhập hàng | `src/features/inventory/InventoryScreen.tsx` (operation "Nhập hàng") + `src/app/labels.tsx` | Form 4 trường; in tem; chọn ô trống trên bản đồ |
-| S11–S13 Chuyển hàng | `src/features/in-transit/InTransitScreen.tsx` | Tách 3 bước; thêm "Báo lệch" + chụp ảnh |
-| S14 Hàng cận hạn | `src/features/fefo-alerts/FefoAlertsScreen.tsx` | Còn 2 lựa chọn lọc; nút "Lấy trước" |
-| S15 Nhân viên | `src/features/account/AccountRbacScreen.tsx` | Form 4 trường; bỏ bảng yêu cầu khỏi màn chính |
-| S16 Sơ đồ kho | `src/features/builder/BuilderScreen.tsx` | Mặc định chế độ xem; công cụ vẽ chỉ sau "Sửa sơ đồ" |
-| S17 Giá vốn & lãi | `src/features/roi/RoiDashboardScreen.tsx` | Chỉ `ADMIN_VIP`; đổi nhãn |
-| S18 Cài đặt | `src/features/settings/SettingsScreen.tsx` | Bỏ khối gói dịch vụ (dồn về S19); bỏ cài đặt demo khỏi màn chính |
-| S19 Gói dịch vụ | `src/features/settings/SettingsScreen.tsx` (khối gói) | Tách thành màn riêng, 1 chỗ duy nhất |
+| Khung + menu | `frontend/src/app/Shell.tsx` | Rút menu còn 5 + Công cụ; bỏ breadcrumb nhóm; tab bar mobile; chip mạng |
+| Điều hướng/route | `frontend/src/app/App.tsx`, `frontend/src/app/model.ts` | Thêm mã màn mới, bảng quyền theo 4 vai trò, chặn route |
+| S1 Tổng quan | `frontend/src/features/dashboard/DashboardScreen.tsx` | Bỏ KPI/biểu đồ trang trí; còn 3 khối + cảnh báo cận hạn nổi bật |
+| S2–S3 Tìm hàng | `frontend/src/features/inventory/InventoryScreen.tsx` (bảng) + `frontend/src/features/builder/BuilderScreen.tsx` (bản đồ) | Tách "tìm" khỏi "bảng"; thẻ kết quả mới; bản đồ chế độ đơn giản |
+| S4–S7 Lấy hàng | `frontend/src/features/scanner/MobileScannerScreen.tsx` | Bỏ chọn kệ/tầng/ô bằng dropdown; thêm chỉ đường, beep/rung, chặn khi sai |
+| S8–S10 Nhập hàng | `frontend/src/features/inventory/InventoryScreen.tsx` (operation "Nhập hàng") + `frontend/src/app/labels.tsx` | Form 4 trường; in tem; chọn ô trống trên bản đồ |
+| S11–S13 Chuyển hàng | `frontend/src/features/in-transit/InTransitScreen.tsx` | Tách 3 bước; thêm "Báo lệch" + chụp ảnh |
+| S14 Hàng cận hạn | `frontend/src/features/fefo-alerts/FefoAlertsScreen.tsx` | Còn 2 lựa chọn lọc; nút "Lấy trước" |
+| S15 Nhân viên | `frontend/src/features/account/AccountRbacScreen.tsx` | Form 4 trường; bỏ bảng yêu cầu khỏi màn chính |
+| S16 Sơ đồ kho | `frontend/src/features/builder/BuilderScreen.tsx` | Mặc định chế độ xem; công cụ vẽ chỉ sau "Sửa sơ đồ" |
+| S17 Giá vốn & lãi | `frontend/src/features/roi/RoiDashboardScreen.tsx` | Chỉ `ADMIN_VIP`; đổi nhãn |
+| S18 Cài đặt | `frontend/src/features/settings/SettingsScreen.tsx` | Bỏ khối gói dịch vụ (dồn về S19); bỏ cài đặt demo khỏi màn chính |
+| S19 Gói dịch vụ | `frontend/src/features/settings/SettingsScreen.tsx` (khối gói) | Tách thành màn riêng, 1 chỗ duy nhất |
 
 Thứ tự làm đề xuất: **P0** khung + menu theo vai trò + Tìm hàng + Lấy hàng (3 luồng chính) → **P1** Nhập hàng + Hàng cận hạn + trạng thái offline → **P2** Chuyển hàng, Nhân viên, Sơ đồ kho, Giá vốn, Gói dịch vụ.
 

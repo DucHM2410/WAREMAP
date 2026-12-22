@@ -47,4 +47,4 @@ Mã thùng không đồng nhất với mã SKU / mã lô: nhiều thùng có th�
 
 Dữ liệu, thùng chờ nhập và sơ đồ lưu riêng trên trình duyệt. Chưa đồng bộ giữa các máy, chưa tích hợp đơn mua hàng, máy quét / SSCC nhà cung cấp hoặc backend thực. Camera QR tùy khả năng trình duyệt; nhập mã / máy đọc mã dạng bàn phím luôn có thể dùng.
 
-Kiểm tra nghiệp vụ: `npm test` (Node.js hỗ trợ chạy TypeScript trực tiếp, khuyên dùng bản 22 mới hoặc 24).
+Kiểm tra nghiệp vụ với Node.js 24.13.1 bằng `npm --prefix frontend test`.

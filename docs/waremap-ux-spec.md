@@ -826,18 +826,18 @@ Tooltip: hộp trắng viền `#087E8B`, mũi tên chỉ vào phần tử, tối
 
 | Màn mới | Tệp hiện tại | Việc chính |
 |---|---|---|
-| Khung, menu, tab bar, header "?" | `src/app/Shell.tsx` | Menu 5 mục + nhóm Quản lý; tab bar mobile; chip mạng; bỏ breadcrumb nhóm |
-| Route & quyền | `src/app/App.tsx`, `src/app/model.ts` | Thêm mã màn; bảng quyền 4 vai trò; ngành hàng theo cơ sở; 6 trạng thái phiếu |
-| S0–S1 Chọn ngành, mẫu kho | mới (dùng `src/shared/data.ts`) | 2 thẻ ngành + 3 mẫu kho theo ngành |
-| S2 Trang chủ | `src/features/dashboard/DashboardScreen.tsx` | Bắt đầu nhanh 3 bước; cảnh báo cận hạn; 3 khối; bỏ KPI/biểu đồ |
-| S3–S4 Tìm hàng | `src/features/inventory/InventoryScreen.tsx` + `src/features/builder/BuilderScreen.tsx` | Thẻ kết quả có ảnh + màu + dung tích; bản đồ đơn giản; bỏ bảng 6 cột |
-| S5–S8 Kho & vẽ kho | `src/features/builder/BuilderScreen.tsx`, `src/app/labels.tsx` | Thư viện kệ theo ngành; cm; nhân đôi; hoàn tác; QR kệ + in tất cả; mobile giới hạn |
+| Khung, menu, tab bar, header "?" | `frontend/src/app/Shell.tsx` | Menu 5 mục + nhóm Quản lý; tab bar mobile; chip mạng; bỏ breadcrumb nhóm |
+| Route & quyền | `frontend/src/app/App.tsx`, `frontend/src/app/model.ts` | Thêm mã màn; bảng quyền 4 vai trò; ngành hàng theo cơ sở; 6 trạng thái phiếu |
+| S0–S1 Chọn ngành, mẫu kho | mới (dùng `frontend/src/shared/data.ts`) | 2 thẻ ngành + 3 mẫu kho theo ngành |
+| S2 Trang chủ | `frontend/src/features/dashboard/DashboardScreen.tsx` | Bắt đầu nhanh 3 bước; cảnh báo cận hạn; 3 khối; bỏ KPI/biểu đồ |
+| S3–S4 Tìm hàng | `frontend/src/features/inventory/InventoryScreen.tsx` + `frontend/src/features/builder/BuilderScreen.tsx` | Thẻ kết quả có ảnh + màu + dung tích; bản đồ đơn giản; bỏ bảng 6 cột |
+| S5–S8 Kho & vẽ kho | `frontend/src/features/builder/BuilderScreen.tsx`, `frontend/src/app/labels.tsx` | Thư viện kệ theo ngành; cm; nhân đôi; hoàn tác; QR kệ + in tất cả; mobile giới hạn |
 | S9–S11 Nhập hàng | `InventoryScreen` (operation "Nhập hàng") + `labels.tsx` | Tách 3 màn; form 4 trường; quét kệ/lô khi xếp |
-| S12–S14 Lấy hàng | `src/features/scanner/MobileScannerScreen.tsx` | Bỏ dropdown chọn kệ/tầng/ô; thêm chỉ đường, beep/rung, chặn khi sai, tự trừ tồn |
-| S15–S19 Chuyển hàng | `src/features/in-transit/InTransitScreen.tsx` | 6 trạng thái; mã phiếu/thùng; kiểm hàng; báo lệch + ảnh; timeline |
-| S20 Cài đặt cơ sở | `src/features/settings/SettingsScreen.tsx` | Ngành hàng, ngưỡng cận hạn, thời gian đi đường |
-| S21 Nhân viên | `src/features/account/AccountRbacScreen.tsx` | Form 4 trường; bỏ bảng yêu cầu khỏi màn chính |
-| S22 Giá vốn | `src/features/roi/RoiDashboardScreen.tsx` | Đổi nhãn; chỉ ADMIN_VIP + MANAGER |
+| S12–S14 Lấy hàng | `frontend/src/features/scanner/MobileScannerScreen.tsx` | Bỏ dropdown chọn kệ/tầng/ô; thêm chỉ đường, beep/rung, chặn khi sai, tự trừ tồn |
+| S15–S19 Chuyển hàng | `frontend/src/features/in-transit/InTransitScreen.tsx` | 6 trạng thái; mã phiếu/thùng; kiểm hàng; báo lệch + ảnh; timeline |
+| S20 Cài đặt cơ sở | `frontend/src/features/settings/SettingsScreen.tsx` | Ngành hàng, ngưỡng cận hạn, thời gian đi đường |
+| S21 Nhân viên | `frontend/src/features/account/AccountRbacScreen.tsx` | Form 4 trường; bỏ bảng yêu cầu khỏi màn chính |
+| S22 Giá vốn | `frontend/src/features/roi/RoiDashboardScreen.tsx` | Đổi nhãn; chỉ ADMIN_VIP + MANAGER |
 | S23 Hướng dẫn | mới | Drawer 3 bước + tooltip lần đầu |
 
 Thứ tự: **P0** khung/menu/quyền + chọn ngành + Tìm hàng + Lấy hàng (3 luồng chính) → **P1** Nhập hàng + Kho/vẽ kho + QR kệ + trạng thái offline → **P2** Chuyển hàng 6 trạng thái + Nhân viên + Giá vốn + Cài đặt cơ sở.
