@@ -2,6 +2,16 @@
 BEGIN;
 GRANT USAGE ON SCHEMA waremap TO :"backend_role";
 GRANT EXECUTE ON FUNCTION
+    waremap.managed_organizations(uuid),
+    waremap.staff_directory(uuid,uuid),
+    waremap.invite_staff(uuid,uuid,text,jsonb,text),
+    waremap.revoke_staff_invite(uuid,uuid,uuid),
+    waremap.staff_invite_info(text),
+    waremap.accept_staff_invite(text,text,uuid,uuid),
+    waremap.update_staff(uuid,uuid,uuid,uuid,jsonb,boolean),
+    waremap.login_account(text),
+    waremap.session_active(uuid,uuid),
+    waremap.warehouse_permissions(uuid,uuid,uuid),
     waremap.read_stock(uuid,uuid),
     waremap.read_fefo(uuid,uuid,uuid),
     waremap.read_document(uuid,uuid),

@@ -1,4 +1,4 @@
-import { lazy, Suspense, Component, type ReactNode } from "react"
+import { lazy, Suspense, Component, useEffect, useState, type ReactNode } from "react"
 import { Provider, useApp } from "./store"
 import { Shell } from "./Shell"
 import { canAccessScreen, publicScreens } from "./access"
@@ -8,6 +8,8 @@ import { IndustryProvider } from "../shared/context/IndustryContext"
 import { SiteContentProvider } from "../features/site-content/SiteContentContext"
 const Home = lazy(() => import("../features/public-home/PublicHomeScreen"))
 const Login = lazy(() => import("../features/auth/LoginScreen"))
+const WarehouseAccess = lazy(() => import("../features/auth/WarehouseAccessScreen"))
+const AcceptInvitation = lazy(() => import("../features/auth/AcceptInvitation"))
 const Request = lazy(() =>
   import("../features/auth/LoginScreen").then((m) => ({
     default: m.RequestAccess,
@@ -51,8 +53,44 @@ class Boundary extends Component<{ children: ReactNode }, { error: boolean }> {
     )
   }
 }
+function invitationFromUrl() {
+  return new URLSearchParams(location.hash.slice(1)).get("invite")
+}
+
 function Routes() {
-  const { screen, role, accessMode, go, industryConfirmed, logout } = useApp()
+  const { screen, role, accessMode, go, industryConfirmed, logout, notify } = useApp()
+  const [showAccess, setShowAccess] = useState(() => location.hash === "#my-warehouses")
+  const [invite, setInvite] = useState(invitationFromUrl)
+  useEffect(() => {
+    const readInvitation = () => setInvite(invitationFromUrl())
+    window.addEventListener("hashchange", readInvitation)
+    return () => window.removeEventListener("hashchange", readInvitation)
+  }, [])
+  function enterSession() {
+    history.replaceState(null, "", "#my-warehouses")
+    setShowAccess(true)
+  }
+  function exitSession(expired: boolean) {
+    history.replaceState(null, "", location.pathname + location.search)
+    setShowAccess(false)
+    setInvite(null)
+    logout()
+    if (expired) notify("Phiên đã hết hạn hoặc tài khoản đã bị khóa. Vui lòng đăng nhập lại.")
+  }
+  if (invite) {
+    return (
+      <Suspense fallback={<div className="empty" role="status">Đang mở lời mời…</div>}>
+        <AcceptInvitation key={invite} token={invite} onLogin={() => exitSession(false)} />
+      </Suspense>
+    )
+  }
+  if (showAccess) {
+    return (
+      <Suspense fallback={<div className="empty" role="status">Đang mở tài khoản…</div>}>
+        <WarehouseAccess onExit={exitSession} />
+      </Suspense>
+    )
+  }
   if (accessMode === "authenticated" && role !== "platform" && !industryConfirmed && !publicScreens.includes(screen)) {
     return role === "owner" ? (
       <Suspense fallback={<div className="empty">Đang mở thiết lập…</div>}><IndustryPickerPage /></Suspense>
@@ -67,7 +105,7 @@ function Routes() {
   const views = {
     home: <Home />,
     "trial-info": <TrialInfo />,
-    login: <Login />,
+    login: <Login onSignedIn={enterSession} />,
     request: <Request />,
     "industry-picker": <IndustryPickerPage />,
     dashboard: <Dashboard />,

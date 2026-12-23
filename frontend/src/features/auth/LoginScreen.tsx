@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff } from "lucide-react"
 import { useState } from "react"
 
 import { useApp } from "../../app/store"
+import { ApiError, apiPostForm } from "../../shared/api/client"
 
 import { Brand, Button } from "../../app/ui"
 
@@ -13,14 +14,15 @@ import { PublicFlowLayout, PublicFlowHeading } from "./PublicFlowLayout"
 import { WarehouseShowcase } from "../public-home/WarehouseShowcase"
 
 
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../../shared/config/demoRoles"
+import { DEMO_ACCOUNTS } from "../../shared/config/demoRoles"
 
-export default function Login() {
-  const { go, authenticate, startGuest } = useApp()
+export default function Login({ onSignedIn }: { onSignedIn: () => void }) {
+  const { go, startRoleDemo, startGuest } = useApp()
 
   const [email, setEmail] = useState("")
 
   const [password, setPassword] = useState("")
+  const [busy, setBusy] = useState(false)
 
   const [visible, setVisible] = useState(false),
     [message, setMessage] = useState("")
@@ -83,23 +85,20 @@ export default function Login() {
           <h1>Đăng nhập</h1>
           <p>Tiếp tục quản lý kho hàng của bạn.</p>
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault()
-
-              const form = new FormData(e.currentTarget)
-
-              if (
-                !authenticate(
-                  String(form.get("email")),
-
-                  String(form.get("password")),
-                )
-              ) {
-                setMessage(
-                  "Thông tin demo chưa đúng. Chọn một vai trò bên dưới hoặc dùng email demo với mật khẩu WareMap@123.",
-                )
-
-                return
+              if (busy) return
+              setBusy(true)
+              setMessage("")
+              try {
+                await apiPostForm("/auth/login", { email: email.trim(), password })
+                onSignedIn()
+              } catch (error) {
+                setMessage(error instanceof ApiError && error.problem.status === 401
+                  ? "Email hoặc mật khẩu không hợp lệ."
+                  : "Chưa thể đăng nhập. Hãy kiểm tra kết nối và thử lại.")
+              } finally {
+                setBusy(false)
               }
             }}
           >
@@ -136,11 +135,7 @@ export default function Login() {
                 </Button>
               </div>
             </label>
-            <div className="row between">
-              <label className="check-row">
-                <input type="checkbox" />
-                Ghi nhớ đăng nhập
-              </label>
+            <div className="row">
               <Button
                 variant="ghost"
                 onClick={() =>
@@ -152,8 +147,8 @@ export default function Login() {
                 Quên mật khẩu?
               </Button>
             </div>
-            <Button type="submit">
-              Đăng nhập
+            <Button type="submit" disabled={busy}>
+              {busy ? "Đang đăng nhập…" : "Đăng nhập"}
               <ArrowRight size={16} />
             </Button>
             {message && (
@@ -167,30 +162,15 @@ export default function Login() {
             className="demo-accounts"
             aria-label="Tài khoản demo theo vai trò"
           >
-            <h2>Tài khoản demo · cần đăng nhập</h2>
-            <p>
-              Dữ liệu mẫu lưu trên trình duyệt. Đây là tài khoản demo cục bộ,
-              chưa phải tài khoản dịch vụ thực.
-            </p>
-            <p>
-              Mật khẩu chung: <code>{DEMO_PASSWORD}</code>
-            </p>
+            <h2>Trải nghiệm bản demo</h2>
+            <p>Chọn vai trò để mở dữ liệu mẫu trên trình duyệt.</p>
             {DEMO_ACCOUNTS.map((account) => (
               <button
                 type="button"
                 className="demo-account"
                 key={account.role}
-                onClick={() => {
-                  setEmail(account.email)
-
-                  setPassword(DEMO_PASSWORD)
-
-                  setMessage(
-                    "Đã điền tài khoản demo. Bấm Đăng nhập để tiếp tục.",
-                  )
-
-                  window.scrollTo({ top: 0, behavior: "smooth" })
-                }}
+                disabled={busy}
+                onClick={() => startRoleDemo(account.role)}
               >
                 <span>
                   <strong>{account.label}</strong>

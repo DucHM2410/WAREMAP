@@ -26,12 +26,12 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiGet<T>(path: `/${string}`, options?: { signal?: AbortSignal }): Promise<ApiResponse<T>> {
+async function request(path: `/${string}`, options: RequestInit) {
   let response: Response
   try {
     response = await fetch(`/api/v1${path}`, {
-      headers: { Accept: "application/json, application/problem+json" },
-      signal: options?.signal,
+      ...options,
+      headers: { Accept: "application/json, application/problem+json", ...options.headers },
       cache: "no-store",
       redirect: "error",
     })
@@ -54,6 +54,15 @@ export async function apiGet<T>(path: `/${string}`, options?: { signal?: AbortSi
       errors: problem?.errors,
     })
   }
+  return { response, body }
+}
+
+export async function apiGet<T>(path: `/${string}`, options?: { signal?: AbortSignal }): Promise<ApiResponse<T>> {
+  const { response, body } = await request(path, { signal: options?.signal })
+  return readEnvelope<T>(response, body)
+}
+
+function readEnvelope<T>(response: Response, body: unknown): ApiResponse<T> {
   if (!body || typeof body !== "object" || !("data" in body)
     || !("requestId" in body) || typeof body.requestId !== "string") {
     throw new ApiError({
@@ -64,4 +73,33 @@ export async function apiGet<T>(path: `/${string}`, options?: { signal?: AbortSi
     })
   }
   return body as ApiResponse<T>
+}
+
+async function write(path: `/${string}`, method: "POST" | "PUT" | "DELETE", payload?: unknown) {
+  const { data: token } = await apiGet<string>("/auth/csrf")
+  const form = payload instanceof URLSearchParams
+  return request(path, {
+    method,
+    headers: {
+      "X-CSRF-TOKEN": token,
+      ...(!form && payload !== undefined ? { "Content-Type": "application/json" } : {}),
+    },
+    body: form ? payload : JSON.stringify(payload),
+  })
+}
+
+export async function apiPost<T>(path: `/${string}`, payload: unknown) {
+  const { response, body } = await write(path, "POST", payload)
+  return readEnvelope<T>(response, body)
+}
+
+export async function apiNoContent(path: `/${string}`, method: "POST" | "PUT" | "DELETE", payload?: unknown) {
+  const { response } = await write(path, method, payload)
+  if (response.status !== 204) {
+    throw new ApiError({ status: response.status, code: "BAD_RESPONSE", detail: "Máy chủ chưa xác nhận yêu cầu." })
+  }
+}
+
+export function apiPostForm(path: "/auth/login" | "/auth/logout", fields?: Record<string, string>) {
+  return apiNoContent(path, "POST", new URLSearchParams(fields))
 }

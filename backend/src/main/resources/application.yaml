@@ -9,6 +9,13 @@ spring:
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      tracking-modes: cookie
+      cookie:
+        name: WAREMAP_SESSION
+        http-only: true
+        same-site: lax
 
 management:
   endpoints:

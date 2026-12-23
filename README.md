@@ -8,7 +8,7 @@
 
 ## 1. Chuẩn bị PostgreSQL
 
-Làm theo [hướng dẫn Flyway local](database/FLYWAY_LOCAL.md) để tạo `waremap_local` và chạy ba migration. Sau đó, dùng tài khoản quản trị PostgreSQL để tạo login `waremap_backend` và dùng tài khoản sở hữu schema để cấp quyền theo script trong repo. Chạy các lệnh dưới đây ở thư mục gốc WareMap:
+Làm theo [hướng dẫn Flyway local](database/FLYWAY_LOCAL.md) để tạo `waremap_local` và chạy năm migration. Sau đó, dùng tài khoản quản trị PostgreSQL để tạo login `waremap_backend` và dùng tài khoản sở hữu schema để cấp quyền theo script trong repo. Chạy các lệnh dưới đây ở thư mục gốc WareMap:
 
 ```powershell
 $pgPort = 5432
@@ -44,7 +44,7 @@ $health.status
 $health.components.db.status
 ```
 
-Cả hai kết quả cần là `UP`. Flyway chạy riêng từ `database/pom.xml`. Backend hiện cung cấp endpoint kiểm tra sức khỏe, còn đăng nhập và API nghiệp vụ sẽ được bổ sung khi triển khai. Khi dừng backend có thể xóa `Env:WAREMAP_DB_PASSWORD` khỏi phiên PowerShell.
+Cả hai kết quả cần là `UP`. Flyway chạy riêng từ `database/pom.xml`. Khi dừng backend có thể xóa `Env:WAREMAP_DB_PASSWORD` khỏi phiên PowerShell.
 
 ## 3. Chạy frontend
 
@@ -57,7 +57,22 @@ npm ci
 npm run dev
 ```
 
-Vite mặc định chạy trên cổng `8443`. `npm test` chạy test frontend và `npm run build` tạo thư mục `frontend/dist/`. Frontend hiện dùng dữ liệu demo trên trình duyệt. Việc gọi API Spring Boot sẽ được thực hiện theo từng chức năng.
+Vite mặc định chạy trên cổng `8443`. `npm test` chạy test frontend và `npm run build` tạo thư mục `frontend/dist/`. Form Đăng nhập mở danh sách quyền từ máy chủ. Các nút trải nghiệm demo mở dữ liệu mẫu trên trình duyệt.
+
+## Đăng nhập và quyền kho (I1-02)
+
+Sau khi nâng cấp DB cũ lên V005, chạy lại lệnh cấp quyền ở mục 1. Tài khoản ứng dụng có email trong `waremap.users` và mã băm PBKDF2 của Spring Security trong `waremap_auth.credentials`.
+
+Chủ doanh vào **Nhân viên** và chọn **Mời nhân viên** để gán vai trò theo kho. Sao chép liên kết vừa tạo và gửi riêng cho người nhận. Liên kết dùng một lần trong 72 giờ. Nếu mất liên kết, thu hồi lời mời rồi tạo lại. Nhân viên mới đặt mật khẩu từ 12 ký tự. Người đã có tài khoản xác nhận bằng mật khẩu hiện tại.
+
+Gói đang hiệu lực giới hạn số thành viên, tính cả thành viên bị khóa và lời mời còn hạn. Khóa chỉ thu hồi quyền tại doanh nghiệp đang quản lý. Khi mất quyền ở doanh nghiệp cuối cùng, phiên đăng nhập hết hiệu lực nếu người dùng cũng không có quyền quản trị nền tảng.
+
+- Trước mỗi lần đăng nhập hoặc đăng xuất, lấy `data` từ `GET /api/v1/auth/csrf`, gửi lại trong header `X-CSRF-TOKEN` và giữ cookie phiên của máy chủ.
+- `POST /api/v1/auth/login` nhận form URL-encoded gồm `email` và `password`. `POST /api/v1/auth/logout` kết thúc phiên. Cả hai trả 204 khi thành công.
+- `GET /api/v1/me` trả `userId`, `email`, `managedOrganizations` và `warehouses`. Mỗi kho trong danh sách có quyền xem, kèm `orgId`, `warehouseId`, `orgName`, `warehouseName`, `roleCode`, `canWrite`, `canApprove`.
+- `GET /api/v1/organizations/{orgId}/warehouses/{warehouseId}/permissions?action=APPROVE` kiểm tra quyền cụ thể. Hỗ trợ `VIEW` (mặc định), `WRITE`, `APPROVE`. Phiên hết hiệu lực trả 401, thiếu quyền trả 403. Khi ghi dữ liệu, lấy actor từ `@AuthenticationPrincipal WareMapUser` và kiểm tra lại quyền trong thao tác ghi.
+
+Để chạy lại `WarehouseSessionTests`, dùng DB riêng tên `wm_test_…` đã chạy V001–V005, `grant_backend.sql` và [bộ nghiệm thu SQL](database/README.md#chạy-nghiệm-thu). Đặt ba biến `WAREMAP_DB_*` tại mục 2 trỏ tới DB thử với login backend. Trong phiên kiểm thử, đặt thêm `WAREMAP_TEST_ADMIN` và `WAREMAP_TEST_ADMIN_PASSWORD` cho tài khoản nạp fixture. Chạy `.\mvnw.cmd verify` trong `backend/`. Maven bỏ qua ca tích hợp khi thiếu `WAREMAP_TEST_ADMIN`.
 
 ## Quy ước API dùng chung
 

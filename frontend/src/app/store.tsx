@@ -28,7 +28,6 @@ import { activityId } from "./activity"
 import { beginIndustryDemoSession, confirmBusinessIndustry } from "./industryPolicy"
 import { INDUSTRIES, type Industry } from "../shared/config/industries"
 import { warehouseScope } from "./warehouseScope"
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../shared/config/demoRoles"
 const key = "waremap-demo-v3"
 export interface ScanTask {
   locationCode?: string
@@ -51,7 +50,7 @@ interface State {
   sessionSource: "login" | "demo" | null
   startTrialDemo: () => void
   startGuest: (mode: "explore" | "trial") => void
-  authenticate: (email: string, password: string) => boolean
+  startRoleDemo: (role: Role) => void
   logout: () => void
   industryConfirmed: boolean
   confirmIndustry: (choice: Industry) => boolean
@@ -235,18 +234,16 @@ export function Provider({ children }: { children: ReactNode }) {
     setScanTask({ mode: "lookup" })
     setSelected(sample.products.find(p => p.branch === branches[0])?.id ?? "")
   }
-  const authenticate = (email: string, password: string) => {
-    const account = DEMO_ACCOUNTS.find(a => a.email === email.trim().toLowerCase())
-    if (!account || password !== DEMO_PASSWORD || !mayLeave()) return false
+  const startRoleDemo = (demoRole: Role) => {
+    if (!mayLeave()) return
     navigationHistory.current.push({ screen, requestFromExperience })
-    if (account.role === "owner") {
+    if (demoRole === "owner") {
       confirmedRef.current = false
-      setData(d => beginIndustryDemoSession(d, account.role))
+      setData(d => beginIndustryDemoSession(d, demoRole))
     }
     setSessionSource("login")
     setAccessMode("authenticated")
-    changeRole(account.role)
-    return true
+    changeRole(demoRole)
   }
   const logout = () => {
     if (!mayLeave()) return
@@ -288,7 +285,7 @@ export function Provider({ children }: { children: ReactNode }) {
         sessionSource,
         startGuest,
         startTrialDemo,
-        authenticate,
+        startRoleDemo,
         logout,
         industryConfirmed: Boolean(accountData.industryConfirmed),
         confirmIndustry,
