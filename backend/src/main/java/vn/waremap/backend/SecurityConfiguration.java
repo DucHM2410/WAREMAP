@@ -52,7 +52,10 @@ class SecurityConfiguration {
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/api/v1/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/invitations/preview",
-                                "/api/v1/invitations/accept").permitAll()
+                                "/api/v1/invitations/accept", "/api/v1/registrations",
+                                "/api/v1/registrations/status", "/api/v1/registrations/supplement").permitAll()
+                        .requestMatchers("/api/v1/admin/registrations",
+                                "/api/v1/admin/registrations/*/review").authenticated()
                         .requestMatchers("/api/v1/organizations/{orgId}/staff",
                                 "/api/v1/organizations/{orgId}/staff/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/me",

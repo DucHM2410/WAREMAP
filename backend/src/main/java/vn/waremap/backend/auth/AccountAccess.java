@@ -14,10 +14,15 @@ import vn.waremap.backend.common.exception.ApiException;
 public class AccountAccess implements UserDetailsService {
 
     public enum Action { VIEW, WRITE, APPROVE }
-    public record Organization(UUID orgId, String orgName) {}
+    public record Organization(UUID orgId, String orgName, String planCode, Long warehouseLimit,
+                               Long staffLimit, java.time.OffsetDateTime endsAt) {}
+
+    boolean isPlatformAdmin(WareMapUser user) {
+        return jdbc.sql("SELECT waremap.is_platform_admin(?)").param(user.id()).query(Boolean.class).single();
+    }
 
     List<Organization> organizationsManagedBy(WareMapUser user) {
-        return jdbc.sql("SELECT * FROM waremap.managed_organizations(?)")
+        return jdbc.sql("SELECT * FROM waremap.owner_plans(?)")
                 .param(user.id()).query(Organization.class).list();
     }
 

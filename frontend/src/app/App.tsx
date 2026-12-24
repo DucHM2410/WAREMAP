@@ -53,6 +53,12 @@ class Boundary extends Component<{ children: ReactNode }, { error: boolean }> {
     )
   }
 }
+const RegistrationStatus = lazy(() => import("../features/auth/RegistrationStatus"))
+
+function receiptFromUrl() {
+  return new URLSearchParams(location.hash.slice(1)).get("registration")
+}
+
 function invitationFromUrl() {
   return new URLSearchParams(location.hash.slice(1)).get("invite")
 }
@@ -60,9 +66,13 @@ function invitationFromUrl() {
 function Routes() {
   const { screen, role, accessMode, go, industryConfirmed, logout, notify } = useApp()
   const [showAccess, setShowAccess] = useState(() => location.hash === "#my-warehouses")
+  const [receipt, setReceipt] = useState(receiptFromUrl)
   const [invite, setInvite] = useState(invitationFromUrl)
   useEffect(() => {
-    const readInvitation = () => setInvite(invitationFromUrl())
+    const readInvitation = () => {
+      setInvite(invitationFromUrl())
+      setReceipt(receiptFromUrl())
+    }
     window.addEventListener("hashchange", readInvitation)
     return () => window.removeEventListener("hashchange", readInvitation)
   }, [])
@@ -74,6 +84,7 @@ function Routes() {
     history.replaceState(null, "", location.pathname + location.search)
     setShowAccess(false)
     setInvite(null)
+    setReceipt(null)
     logout()
     if (expired) notify("Phiên đã hết hạn hoặc tài khoản đã bị khóa. Vui lòng đăng nhập lại.")
   }
@@ -81,6 +92,13 @@ function Routes() {
     return (
       <Suspense fallback={<div className="empty" role="status">Đang mở lời mời…</div>}>
         <AcceptInvitation key={invite} token={invite} onLogin={() => exitSession(false)} />
+      </Suspense>
+    )
+  }
+  if (receipt) {
+    return (
+      <Suspense fallback={<div className="empty" role="status">Đang tra cứu hồ sơ…</div>}>
+        <RegistrationStatus key={receipt} token={receipt} onLogin={() => exitSession(false)} />
       </Suspense>
     )
   }

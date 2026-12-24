@@ -49,6 +49,12 @@ public final class GlobalExceptionHandler extends ResponseEntityExceptionHandler
     public ResponseEntity<Object> databaseError(DataAccessException error, HttpServletRequest request) {
         if (error.getMostSpecificCause() instanceof java.sql.SQLException sql && sql.getSQLState() != null) {
             ApiException problem = switch (sql.getSQLState()) {
+                case "P1101" -> new ApiException(HttpStatus.FORBIDDEN, "ADMIN_REQUIRED",
+                        "Thao tác này cần quyền Quản trị WareMap.");
+                case "P1102" -> new ApiException(HttpStatus.NOT_FOUND, "REQUEST_NOT_FOUND",
+                        "Không tìm thấy yêu cầu đăng ký.");
+                case "P1103" -> new ApiException(HttpStatus.CONFLICT, "WAREHOUSE_LIMIT",
+                        "Gói hiện tại không cho phép mở thêm kho.");
                 case "P1001" -> new ApiException(HttpStatus.FORBIDDEN, "ACCESS_DENIED",
                         "Thao tác này cần quyền Chủ doanh tại doanh nghiệp đã chọn.");
                 case "P1002" -> new ApiException(HttpStatus.CONFLICT, "SUBSCRIPTION_REQUIRED",

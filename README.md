@@ -8,7 +8,7 @@
 
 ## 1. Chuẩn bị PostgreSQL
 
-Làm theo [hướng dẫn Flyway local](database/FLYWAY_LOCAL.md) để tạo `waremap_local` và chạy năm migration. Sau đó, dùng tài khoản quản trị PostgreSQL để tạo login `waremap_backend` và dùng tài khoản sở hữu schema để cấp quyền theo script trong repo. Chạy các lệnh dưới đây ở thư mục gốc WareMap:
+Làm theo [hướng dẫn Flyway local](database/FLYWAY_LOCAL.md) để tạo `waremap_local` và chạy sáu migration. Sau đó, dùng tài khoản quản trị PostgreSQL để tạo login `waremap_backend` và dùng tài khoản sở hữu schema để cấp quyền theo script trong repo. Chạy các lệnh dưới đây ở thư mục gốc WareMap:
 
 ```powershell
 $pgPort = 5432
@@ -59,9 +59,18 @@ npm run dev
 
 Vite mặc định chạy trên cổng `8443`. `npm test` chạy test frontend và `npm run build` tạo thư mục `frontend/dist/`. Form Đăng nhập mở danh sách quyền từ máy chủ. Các nút trải nghiệm demo mở dữ liệu mẫu trên trình duyệt.
 
+## Tiếp nhận đăng ký (I1-01, FR-20)
+
+1. Từ trang đăng nhập chọn **Yêu cầu cấp tài khoản**. Sau khi gửi, lưu liên kết tra cứu riêng để xem trạng thái và gửi bổ sung theo yêu cầu. Người giữ liên kết có thể gửi nội dung bổ sung.
+2. Đăng nhập bằng tài khoản thật có bản ghi đang hoạt động trong `waremap.platform_admins`. Tài khoản này do người vận hành cấp riêng. Chọn **Xét duyệt** để yêu cầu bổ sung, từ chối kèm lý do hoặc cấp gói. Gói dùng thử kéo dài 7 ngày, gói Đơn lẻ và Chuỗi kéo dài một tháng từ lúc duyệt. Hạn mức nhân viên không tính Chủ doanh.
+3. Khi duyệt, sao chép liên kết và chuyển riêng cho đúng email trong hồ sơ. Chưa cấu hình gửi email tự động. Với localhost hãy thử bằng cửa sổ ẩn danh trên cùng máy. Trong danh sách **Đã duyệt**, thao tác **Tạo lại liên kết** vô hiệu hóa liên kết cũ và giữ nguyên mã lời mời. Liên kết dùng một lần trong tối đa 72 giờ và hết hiệu lực khi gói hết hạn.
+4. Người nhận đặt mật khẩu mới hoặc xác nhận mật khẩu hiện có rồi đăng nhập. Màn hình hiển thị doanh nghiệp, gói, hạn mức và ngày hết hạn. Kho được tạo riêng sau khi cấp doanh nghiệp.
+
+Các lệnh POST dùng cookie phiên và CSRF như I1-02. `POST /api/v1/registrations` trả mã hồ sơ và token tra cứu. `POST /api/v1/registrations/status` và `POST /api/v1/registrations/supplement` nhận token trong JSON. Quản trị dùng `GET /api/v1/admin/registrations` và `POST /api/v1/admin/registrations/{id}/review` với phiên bản hồ sơ `revision`. Duyệt lặp trả lại ba mã đã cấp, giữ nguyên liên kết đang có. API nhận lời mời dùng chung với I1-02.
+
 ## Đăng nhập và quyền kho (I1-02)
 
-Sau khi nâng cấp DB cũ lên V005, chạy lại lệnh cấp quyền ở mục 1. Tài khoản ứng dụng có email trong `waremap.users` và mã băm PBKDF2 của Spring Security trong `waremap_auth.credentials`.
+Sau khi nâng cấp DB cũ lên V006, chạy lại lệnh cấp quyền ở mục 1. Tài khoản ứng dụng có email trong `waremap.users` và mã băm PBKDF2 của Spring Security trong `waremap_auth.credentials`.
 
 Chủ doanh vào **Nhân viên** và chọn **Mời nhân viên** để gán vai trò theo kho. Sao chép liên kết vừa tạo và gửi riêng cho người nhận. Liên kết dùng một lần trong 72 giờ. Nếu mất liên kết, thu hồi lời mời rồi tạo lại. Nhân viên mới đặt mật khẩu từ 12 ký tự. Người đã có tài khoản xác nhận bằng mật khẩu hiện tại.
 
@@ -69,10 +78,10 @@ Gói đang hiệu lực giới hạn số thành viên, tính cả thành viên 
 
 - Trước mỗi lần đăng nhập hoặc đăng xuất, lấy `data` từ `GET /api/v1/auth/csrf`, gửi lại trong header `X-CSRF-TOKEN` và giữ cookie phiên của máy chủ.
 - `POST /api/v1/auth/login` nhận form URL-encoded gồm `email` và `password`. `POST /api/v1/auth/logout` kết thúc phiên. Cả hai trả 204 khi thành công.
-- `GET /api/v1/me` trả `userId`, `email`, `managedOrganizations` và `warehouses`. Mỗi kho trong danh sách có quyền xem, kèm `orgId`, `warehouseId`, `orgName`, `warehouseName`, `roleCode`, `canWrite`, `canApprove`.
+- `GET /api/v1/me` trả `userId`, `email`, `platformAdmin`, `managedOrganizations` và `warehouses`. Mỗi kho trong danh sách có quyền xem, kèm `orgId`, `warehouseId`, `orgName`, `warehouseName`, `roleCode`, `canWrite`, `canApprove`.
 - `GET /api/v1/organizations/{orgId}/warehouses/{warehouseId}/permissions?action=APPROVE` kiểm tra quyền cụ thể. Hỗ trợ `VIEW` (mặc định), `WRITE`, `APPROVE`. Phiên hết hiệu lực trả 401, thiếu quyền trả 403. Khi ghi dữ liệu, lấy actor từ `@AuthenticationPrincipal WareMapUser` và kiểm tra lại quyền trong thao tác ghi.
 
-Để chạy lại `WarehouseSessionTests`, dùng DB riêng tên `wm_test_…` đã chạy V001–V005, `grant_backend.sql` và [bộ nghiệm thu SQL](database/README.md#chạy-nghiệm-thu). Đặt ba biến `WAREMAP_DB_*` tại mục 2 trỏ tới DB thử với login backend. Trong phiên kiểm thử, đặt thêm `WAREMAP_TEST_ADMIN` và `WAREMAP_TEST_ADMIN_PASSWORD` cho tài khoản nạp fixture. Chạy `.\mvnw.cmd verify` trong `backend/`. Maven bỏ qua ca tích hợp khi thiếu `WAREMAP_TEST_ADMIN`.
+Để chạy lại `WarehouseSessionTests`, dùng DB riêng tên `wm_test_…` đã chạy V001–V006, `grant_backend.sql` và [bộ nghiệm thu SQL](database/README.md#chạy-nghiệm-thu). Đặt ba biến `WAREMAP_DB_*` tại mục 2 trỏ tới DB thử với login backend. Trong phiên kiểm thử, đặt thêm `WAREMAP_TEST_ADMIN` và `WAREMAP_TEST_ADMIN_PASSWORD` cho tài khoản nạp fixture. Chạy `.\mvnw.cmd verify` trong `backend/`. Maven bỏ qua ca tích hợp khi thiếu `WAREMAP_TEST_ADMIN`.
 
 ## Quy ước API dùng chung
 

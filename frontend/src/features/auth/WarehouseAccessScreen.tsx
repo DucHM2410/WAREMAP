@@ -3,6 +3,8 @@ import { LogOut, RefreshCw, Warehouse } from "lucide-react"
 import { Brand, Button } from "../../app/ui"
 import { ApiError, apiGet, apiPostForm } from "../../shared/api/client"
 import StaffDirectory, { staffRoleNames } from "../account/StaffDirectory"
+import RegistrationQueue from "./RegistrationQueue"
+import { PlanSummary, type Grant } from "./registration"
 
 const roleNames = {
   OWNER: "Chủ doanh nghiệp",
@@ -23,7 +25,8 @@ type Profile = {
   userId: string
   email: string
   warehouses: WarehouseAccess[]
-  managedOrganizations: { orgId: string; orgName: string }[]
+  managedOrganizations: (Grant & { orgId: string; orgName: string })[]
+  platformAdmin: boolean
 }
 
 export default function WarehouseAccessScreen({ onExit }: { onExit: (expired: boolean) => void }) {
@@ -32,9 +35,12 @@ export default function WarehouseAccessScreen({ onExit }: { onExit: (expired: bo
   const [revision, setRevision] = useState(0)
   const [signingOut, setSigningOut] = useState(false)
   const [organization, setOrganization] = useState("")
-  const [staffOpen, setStaffOpen] = useState(false)
+  const [tab, setTab] = useState<"warehouses" | "staff">("warehouses")
+  const [showWarehouses, setShowWarehouses] = useState(false)
+  const reviewing = profile?.platformAdmin && !showWarehouses
   const managed = profile?.managedOrganizations ?? []
   const selectedOrg = managed.find(item => item.orgId === organization) ?? managed[0]
+  const managementOpen = !reviewing && tab !== "warehouses" && selectedOrg
   const selectedWarehouses = profile?.warehouses.filter(w => w.orgId === selectedOrg?.orgId) ?? []
   const expired = useEffectEvent(() => onExit(true))
 
@@ -82,18 +88,24 @@ export default function WarehouseAccessScreen({ onExit }: { onExit: (expired: bo
             <LogOut size={16} /> Đăng xuất
           </Button>
         </header>
-        {selectedOrg && (
+        {profile?.platformAdmin && (selectedOrg || profile.warehouses.length > 0) && (
+          <Button variant="secondary" onClick={() => setShowWarehouses(!showWarehouses)}>
+            {reviewing ? "Quyền truy cập kho" : "Quản trị WareMap"}
+          </Button>
+        )}
+        {!reviewing && selectedOrg && (
           <nav className="tabs mt-6 w-fit max-w-full flex-wrap" aria-label="Quản lý doanh nghiệp">
-            <button className={!staffOpen ? "active" : ""} aria-pressed={!staffOpen} onClick={() => setStaffOpen(false)}>Kho của tôi</button>
-            <button className={staffOpen ? "active" : ""} aria-pressed={staffOpen} onClick={() => setStaffOpen(true)}>Nhân viên</button>
+            <button className={tab === "warehouses" ? "active" : ""} aria-pressed={tab === "warehouses"} onClick={() => setTab("warehouses")}>Kho của tôi</button>
+            <button className={tab === "staff" ? "active" : ""} aria-pressed={tab === "staff"} onClick={() => setTab("staff")}>Nhân viên</button>
           </nav>
         )}
         <div className="my-7 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold">{staffOpen && selectedOrg ? selectedOrg.orgName : "Quyền truy cập kho"}</h1>
+            <h1 className="text-2xl font-semibold">{reviewing ? "Quản trị WareMap" : managementOpen ? selectedOrg.orgName : "Quyền truy cập kho"}</h1>
+            {reviewing && <p className="mt-2 font-medium">Yêu cầu đăng ký sử dụng</p>}
             <p className="mt-1 break-all text-sm text-slate-600">{profile?.email}</p>
           </div>
-          {staffOpen && selectedOrg ? (managed.length > 1 && (
+          {reviewing ? null : managementOpen ? (managed.length > 1 && (
             <select aria-label="Doanh nghiệp" value={selectedOrg.orgId} onChange={e => setOrganization(e.target.value)}>
               {managed.map(org => <option key={org.orgId} value={org.orgId}>{org.orgName}</option>)}
             </select>
@@ -103,28 +115,38 @@ export default function WarehouseAccessScreen({ onExit }: { onExit: (expired: bo
         </div>
         {message && <p role="alert" className="mb-4 text-red-800">{message}</p>}
         {!profile && !message && <p role="status">Đang kiểm tra quyền…</p>}
-        {staffOpen && selectedOrg ? (
+        {reviewing && <RegistrationQueue onExpired={() => onExit(true)} />}
+        {managementOpen && tab === "staff" && (
           <StaffDirectory key={selectedOrg.orgId} orgId={selectedOrg.orgId}
             warehouses={selectedWarehouses} onExpired={() => onExit(true)} />
-        ) : (
-          <ul className="grid gap-3">
-            {profile?.warehouses.length === 0 && <li>Tài khoản chưa được cấp quyền tại kho nào.</li>}
-            {profile?.warehouses.map(warehouse => (
-              <li key={warehouse.warehouseId} className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white p-5">
-                <Warehouse size={24} className="text-teal-800" />
-                <div className="min-w-0 flex-1 basis-44">
-                  <p className="text-sm text-slate-600">{warehouse.orgName}</p>
-                  <h2 className="font-semibold">{warehouse.warehouseName}</h2>
-                </div>
-                <div>
-                  <p className="font-medium">{roleNames[warehouse.roleCode]}</p>
-                  <p className="text-sm text-teal-800">
-                    {warehouse.canApprove ? "Xem, ghi và duyệt" : warehouse.canWrite ? "Xem và ghi" : "Chỉ xem"}
-                  </p>
-                </div>
-              </li>
+        )}
+        {!reviewing && !managementOpen && (
+          <div className="grid gap-4">
+            {managed.map(org => (
+              <section key={org.orgId} className="min-w-0 rounded-xl border border-teal-200 bg-white p-5">
+                <h2 className="break-words text-lg font-semibold">{org.orgName} · Chủ doanh</h2>
+                <PlanSummary grant={org} />
+              </section>
             ))}
-          </ul>
+            <ul className="grid gap-3">
+              {profile?.warehouses.length === 0 && <li>Tài khoản chưa được cấp quyền tại kho nào.</li>}
+              {profile?.warehouses.map(warehouse => (
+                <li key={warehouse.warehouseId} className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white p-5">
+                  <Warehouse size={24} className="text-teal-800" />
+                  <div className="min-w-0 flex-1 basis-44">
+                    <p className="text-sm text-slate-600">{warehouse.orgName}</p>
+                    <h2 className="font-semibold">{warehouse.warehouseName}</h2>
+                  </div>
+                  <div>
+                    <p className="font-medium">{roleNames[warehouse.roleCode]}</p>
+                    <p className="text-sm text-teal-800">
+                      {warehouse.canApprove ? "Xem, ghi và duyệt" : warehouse.canWrite ? "Xem và ghi" : "Chỉ xem"}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </main>

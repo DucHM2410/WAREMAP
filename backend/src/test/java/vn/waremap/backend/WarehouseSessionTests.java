@@ -245,6 +245,128 @@ class WarehouseSessionTests {
         }
     }
 
+    @Test
+    void concurrentApprovalAndReplayProvisionExactlyOneOwnerAndEnforceTheGrantedPlan() throws Exception {
+        String url = System.getenv("WAREMAP_DB_URL");
+        String database = runtime.sql("SELECT current_database()").query(String.class).single();
+        assertThat(database).matches("wm_test_[a-z0-9_]+");
+        assertThat(url).endsWith("/" + database);
+        try (var connection = DriverManager.getConnection(url, System.getenv("WAREMAP_TEST_ADMIN"),
+                     System.getenv("WAREMAP_TEST_ADMIN_PASSWORD"));
+             var admin = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+             var other = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+             var applicant = HttpClient.newBuilder().cookieHandler(new CookieManager()).build()) {
+            var fixture = JdbcClient.create(new SingleConnectionDataSource(connection, true));
+            fixture.sql("SET search_path = waremap, pg_catalog").update();
+            String company = "registration-" + UUID.randomUUID();
+            String email = company + "@test.invalid";
+            String password = UUID.randomUUID().toString();
+            for (var browser : java.util.List.of(admin, other)) {
+                String login = UUID.randomUUID() + "@test.invalid";
+                UUID actor = fixture.sql("INSERT INTO users(email_normalized) VALUES (?) RETURNING id")
+                        .param(login).query(UUID.class).single();
+                fixture.sql("INSERT INTO platform_admins(user_id) VALUES (?)").param(actor).update();
+                fixture.sql("INSERT INTO waremap_auth.credentials(user_id,password_hash) VALUES (?,?)")
+                        .params(actor, encoder.encode(password)).update();
+                post(browser, "/auth/login", "email=" + login + "&password=" + password, true, 204);
+                assertThat(get(browser, "/me", 200).path("platformAdmin").asBoolean()).isTrue();
+            }
+            String queue = "/admin/registrations";
+            String submit = "/registrations";
+            get(applicant, queue, 401);
+            var form = Map.of("name", "Owner", "company", company, "email", email,
+                    "plan", "chain", "warehouses", 5, "staff", 18);
+            var receipt = write(applicant, "POST", submit, form, 201);
+            String id = receipt.path("id").asString();
+            String token = receipt.path("token").asString();
+            String review = queue + "/" + id + "/review";
+            var lookup = Map.of("token", token);
+            var row = get(admin, queue + "?status=PENDING&size=1", 200).path("items").get(0);
+            assertThat(row.path("id").asString()).isEqualTo(id);
+            assertThat(row.has("token")).isFalse();
+            write(admin, "POST", review, Map.of("revision", 1, "decision", "NEEDS_INFO", "note", "Location?"), 200);
+            var status = write(applicant, "POST", submit + "/status", lookup, 200);
+            assertThat(status.path("decisionNote").asString()).isEqualTo("Location?");
+            var supplement = Map.of("token", token, "note", "Hanoi", "revision", 2);
+            write(applicant, "POST", submit + "/supplement", supplement, 204);
+            write(applicant, "POST", submit + "/supplement", supplement, 409);
+            write(admin, "POST", review, Map.of("revision", 1, "decision", "REJECT", "note", "Late"), 409);
+            write(admin, "POST", review, Map.of("revision", 3, "decision", "APPROVE", "plan", "free",
+                    "warehouses", 5, "staff", 18), 400);
+            var approve = Map.of("revision", 3, "decision", "APPROVE", "plan", "free", "warehouses", 1, "staff", 4);
+            String invitation;
+            UUID org;
+            try (var workers = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+                var gate = new java.util.concurrent.CyclicBarrier(2);
+                var first = workers.submit(() -> { gate.await(); return write(admin, "POST", review, approve, 200); });
+                var second = workers.submit(() -> { gate.await(); return write(other, "POST", review, approve, 200); });
+                var a = first.get();
+                var b = second.get();
+                var replay = write(admin, "POST", review, approve, 200);
+                for (String field : java.util.List.of("organizationId", "subscriptionId", "invitationId")) {
+                    assertThat(a.path(field).asString()).isEqualTo(b.path(field).asString())
+                            .isEqualTo(replay.path(field).asString());
+                }
+                org = UUID.fromString(a.path("organizationId").asString());
+                assertThat(a.path("token").isString()).isNotEqualTo(b.path("token").isString());
+                assertThat(replay.path("token").isString()).isFalse();
+                invitation = (a.path("token").isString() ? a : b).path("token").asString();
+            }
+            assertThat(fixture.sql("SELECT count(*) FROM organizations WHERE name=?")
+                    .param(company).query(Long.class).single()).isOne();
+            for (String table : java.util.List.of("subscriptions", "invitations")) {
+                assertThat(fixture.sql("SELECT count(*) FROM " + table + " WHERE access_request_id=?")
+                        .param(UUID.fromString(id)).query(Long.class).single()).isOne();
+            }
+            var approved = write(applicant, "POST", submit + "/status", lookup, 200);
+            assertThat(approved.path("planCode").asString()).isEqualTo("free");
+            assertThat(approved.has("token")).isFalse();
+            write(applicant, "POST", "/invitations/preview", Map.of("token", invitation), 200);
+            var renewed = write(admin, "POST", review, Map.of("revision", 4, "decision", "REISSUE"), 200);
+            write(applicant, "POST", "/invitations/preview", Map.of("token", invitation), 410);
+            var proof = Map.of("token", renewed.path("token").asString(), "password", password);
+            write(applicant, "POST", "/invitations/accept", proof, 204);
+            write(applicant, "POST", "/invitations/accept", proof, 410);
+            write(admin, "POST", review, Map.of("revision", 5, "decision", "REISSUE"), 410);
+            write(admin, "POST", review, approve, 200);
+            assertThat(fixture.sql("SELECT count(*) FROM invitations WHERE org_id=?").param(org)
+                    .query(Long.class).single()).isOne();
+            post(applicant, "/auth/login", "email=" + email + "&password=" + password, true, 204);
+            var managed = get(applicant, "/me", 200).path("managedOrganizations");
+            assertThat(managed.size()).isOne();
+            assertThat(managed.get(0).path("orgId").asString()).isEqualTo(org.toString());
+            assertThat(managed.get(0).path("staffLimit").asInt()).isEqualTo(4);
+            get(applicant, queue, 403);
+            write(applicant, "POST", review, approve, 403);
+            String add = "INSERT INTO warehouses(org_id,code,name) VALUES (?,?,'Site') RETURNING id";
+            UUID site = fixture.sql(add).params(org, "A").query(UUID.class).single();
+            assertThatThrownBy(() -> fixture.sql(add).params(org, "B").query(UUID.class).single())
+                    .hasStackTraceContaining("Warehouse limit reached");
+            String base = "/organizations/" + org;
+            String permission = base + "/warehouses/" + site + "/permissions";
+            get(admin, permission, 403);
+            get(applicant, permission, 200);
+            for (int n = 1; n <= 5; n++) {
+                write(applicant, "POST", base + "/staff/invitations",
+                        Map.of("email", n + email, "roles", Map.of(site, "STAFF")), n <= 4 ? 201 : 409);
+            }
+            fixture.sql("UPDATE subscriptions SET starts_at=now()-interval '8 days',ends_at=now()-interval '1 day' WHERE org_id=?")
+                    .param(org).update();
+            get(applicant, permission, 403);
+            get(applicant, base + "/staff", 403);
+
+            var denied = write(applicant, "POST", submit, form, 201);
+            String reject = queue + "/" + denied.path("id").asString() + "/review";
+            write(admin, "POST", reject, Map.of("revision", 1, "decision", "REJECT", "note", "Duplicate"), 200);
+            write(admin, "POST", reject, approve, 409);
+            var rejected = write(applicant, "POST", submit + "/status",
+                    Map.of("token", denied.path("token").asString()), 200);
+            assertThat(rejected.path("status").asString()).isEqualTo("REJECTED");
+            assertThat(fixture.sql("SELECT count(*) FROM organizations WHERE name=?")
+                    .param(company).query(Long.class).single()).isOne();
+        }
+    }
+
     private JsonNode member(HttpClient browser, String path, String email) throws Exception {
         for (var member : get(browser, path, 200).path("items")) {
             if (member.path("email").asString().equals(email)) return member;

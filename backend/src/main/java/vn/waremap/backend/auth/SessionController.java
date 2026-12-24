@@ -18,7 +18,7 @@ import vn.waremap.backend.common.http.ApiResponse;
 @RequestMapping("/api/v1")
 public class SessionController {
     public record Profile(UUID userId, String email, List<WarehousePermissions> warehouses,
-                          List<AccountAccess.Organization> managedOrganizations) {}
+                          List<AccountAccess.Organization> managedOrganizations, boolean platformAdmin) {}
 
     private final AccountAccess accounts;
 
@@ -34,7 +34,7 @@ public class SessionController {
     @GetMapping("/me")
     ApiResponse<Profile> profile(@AuthenticationPrincipal WareMapUser user, HttpServletRequest request) {
         return ApiResponse.of(new Profile(user.id(), user.getUsername(), accounts.warehouses(user),
-                accounts.organizationsManagedBy(user)), request);
+                accounts.organizationsManagedBy(user), accounts.isPlatformAdmin(user)), request);
     }
 
     @GetMapping("/organizations/{orgId}/warehouses/{warehouseId}/permissions")
