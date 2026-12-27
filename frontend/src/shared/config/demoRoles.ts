@@ -1,7 +1,6 @@
 import type { Role } from "../../app/model"
 
 // Local demo identities only. Production authentication must be handled by a backend.
-export const DEMO_PASSWORD = "WareMap@123"
 export const DEMO_ACCOUNTS = [
   { role: "platform", email: "admin@waremap.demo", label: "Admin hệ thống", scope: "Quản trị WareMap", description: "Quản trị khách hàng, xét duyệt yêu cầu và chỉnh sửa website. Không có quyền xem hay vận hành kho khách hàng." },
   { role: "owner", email: "owner@waremap.demo", label: "Chủ doanh nghiệp", scope: "Tất cả cơ sở", description: "Xem 3D nhiều cơ sở trong gói, thiết kế kệ, quét nhập thùng lên kệ, báo cáo và quản lý nhân viên." },
