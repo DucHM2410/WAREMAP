@@ -2,6 +2,9 @@
 BEGIN;
 GRANT USAGE ON SCHEMA waremap TO :"backend_role";
 GRANT EXECUTE ON FUNCTION
+    waremap.organization_settings(uuid),
+    waremap.set_industry(uuid,uuid,uuid,text,text),
+    waremap.management_audit(uuid,uuid),
     waremap.is_platform_admin(uuid),
     waremap.submit_registration(text,text,text,text,text,integer,integer,text),
     waremap.registration_status(text),

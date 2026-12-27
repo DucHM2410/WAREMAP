@@ -3,8 +3,10 @@ import { LogOut, RefreshCw, Warehouse } from "lucide-react"
 import { Brand, Button } from "../../app/ui"
 import { ApiError, apiGet, apiPostForm } from "../../shared/api/client"
 import StaffDirectory, { staffRoleNames } from "../account/StaffDirectory"
+import OrganizationIndustry, { type OrganizationSettings } from "../account/OrganizationIndustry"
+import ManagementAudit from "../account/ManagementAudit"
 import RegistrationQueue from "./RegistrationQueue"
-import { PlanSummary, type Grant } from "./registration"
+import { type Grant } from "./registration"
 
 const roleNames = {
   OWNER: "Chủ doanh nghiệp",
@@ -27,6 +29,7 @@ type Profile = {
   warehouses: WarehouseAccess[]
   managedOrganizations: (Grant & { orgId: string; orgName: string })[]
   platformAdmin: boolean
+  organizationSettings: OrganizationSettings[]
 }
 
 export default function WarehouseAccessScreen({ onExit }: { onExit: (expired: boolean) => void }) {
@@ -35,7 +38,8 @@ export default function WarehouseAccessScreen({ onExit }: { onExit: (expired: bo
   const [revision, setRevision] = useState(0)
   const [signingOut, setSigningOut] = useState(false)
   const [organization, setOrganization] = useState("")
-  const [tab, setTab] = useState<"warehouses" | "staff">("warehouses")
+  const [tab, setTab] = useState<"warehouses" | "staff" | "audit">("warehouses")
+  const [platformAudit, setPlatformAudit] = useState(false)
   const [showWarehouses, setShowWarehouses] = useState(false)
   const reviewing = profile?.platformAdmin && !showWarehouses
   const managed = profile?.managedOrganizations ?? []
@@ -93,16 +97,23 @@ export default function WarehouseAccessScreen({ onExit }: { onExit: (expired: bo
             {reviewing ? "Quyền truy cập kho" : "Quản trị WareMap"}
           </Button>
         )}
+        {reviewing && (
+          <nav className="tabs mt-6 w-fit max-w-full flex-wrap" aria-label="Quản trị WareMap">
+            <button className={!platformAudit ? "active" : ""} aria-pressed={!platformAudit} onClick={() => setPlatformAudit(false)}>Yêu cầu đăng ký</button>
+            <button className={platformAudit ? "active" : ""} aria-pressed={platformAudit} onClick={() => setPlatformAudit(true)}>Nhật ký quản trị</button>
+          </nav>
+        )}
         {!reviewing && selectedOrg && (
           <nav className="tabs mt-6 w-fit max-w-full flex-wrap" aria-label="Quản lý doanh nghiệp">
             <button className={tab === "warehouses" ? "active" : ""} aria-pressed={tab === "warehouses"} onClick={() => setTab("warehouses")}>Kho của tôi</button>
             <button className={tab === "staff" ? "active" : ""} aria-pressed={tab === "staff"} onClick={() => setTab("staff")}>Nhân viên</button>
+            <button className={tab === "audit" ? "active" : ""} aria-pressed={tab === "audit"} onClick={() => setTab("audit")}>Nhật ký quản trị</button>
           </nav>
         )}
         <div className="my-7 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold">{reviewing ? "Quản trị WareMap" : managementOpen ? selectedOrg.orgName : "Quyền truy cập kho"}</h1>
-            {reviewing && <p className="mt-2 font-medium">Yêu cầu đăng ký sử dụng</p>}
+            {reviewing && !platformAudit && <p className="mt-2 font-medium">Yêu cầu đăng ký sử dụng</p>}
             <p className="mt-1 break-all text-sm text-slate-600">{profile?.email}</p>
           </div>
           {reviewing ? null : managementOpen ? (managed.length > 1 && (
@@ -115,18 +126,23 @@ export default function WarehouseAccessScreen({ onExit }: { onExit: (expired: bo
         </div>
         {message && <p role="alert" className="mb-4 text-red-800">{message}</p>}
         {!profile && !message && <p role="status">Đang kiểm tra quyền…</p>}
-        {reviewing && <RegistrationQueue onExpired={() => onExit(true)} />}
+        {reviewing && (platformAudit
+          ? <ManagementAudit key="platform" onExpired={() => onExit(true)} />
+          : <RegistrationQueue onExpired={() => onExit(true)} />)}
+        {managementOpen && tab === "audit" && (
+          <ManagementAudit key={selectedOrg.orgId} orgId={selectedOrg.orgId}
+            warehouses={selectedWarehouses} onExpired={() => onExit(true)} />
+        )}
         {managementOpen && tab === "staff" && (
           <StaffDirectory key={selectedOrg.orgId} orgId={selectedOrg.orgId}
             warehouses={selectedWarehouses} onExpired={() => onExit(true)} />
         )}
         {!reviewing && !managementOpen && (
           <div className="grid gap-4">
-            {managed.map(org => (
-              <section key={org.orgId} className="min-w-0 rounded-xl border border-teal-200 bg-white p-5">
-                <h2 className="break-words text-lg font-semibold">{org.orgName} · Chủ doanh</h2>
-                <PlanSummary grant={org} />
-              </section>
+            {profile?.organizationSettings?.map(settings => (
+              <OrganizationIndustry key={settings.orgId + settings.revision} settings={settings}
+                ownerPlan={managed.find(org => org.orgId === settings.orgId)}
+                onSaved={() => setRevision(value => value + 1)} onExpired={() => onExit(true)} />
             ))}
             <ul className="grid gap-3">
               {profile?.warehouses.length === 0 && <li>Tài khoản chưa được cấp quyền tại kho nào.</li>}

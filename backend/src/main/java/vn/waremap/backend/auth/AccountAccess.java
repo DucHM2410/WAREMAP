@@ -17,6 +17,13 @@ public class AccountAccess implements UserDetailsService {
     public record Organization(UUID orgId, String orgName, String planCode, Long warehouseLimit,
                                Long staffLimit, java.time.OffsetDateTime endsAt) {}
 
+    public record Settings(UUID orgId, String orgName, String industryCode, UUID revision) {}
+
+    List<Settings> organizationSettings(WareMapUser user) {
+        return jdbc.sql("SELECT * FROM waremap.organization_settings(?)")
+                .param(user.id()).query(Settings.class).list();
+    }
+
     boolean isPlatformAdmin(WareMapUser user) {
         return jdbc.sql("SELECT waremap.is_platform_admin(?)").param(user.id()).query(Boolean.class).single();
     }

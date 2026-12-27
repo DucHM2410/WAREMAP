@@ -8,7 +8,7 @@
 
 ## 1. Chuẩn bị PostgreSQL
 
-Làm theo [hướng dẫn Flyway local](database/FLYWAY_LOCAL.md) để tạo `waremap_local` và chạy sáu migration. Sau đó, dùng tài khoản quản trị PostgreSQL để tạo login `waremap_backend` và dùng tài khoản sở hữu schema để cấp quyền theo script trong repo. Chạy các lệnh dưới đây ở thư mục gốc WareMap:
+Làm theo [hướng dẫn Flyway local](database/FLYWAY_LOCAL.md) để tạo `waremap_local` và chạy bảy migration. Sau đó, dùng tài khoản quản trị PostgreSQL để tạo login `waremap_backend` và dùng tài khoản sở hữu schema để cấp quyền theo script trong repo. Chạy các lệnh dưới đây ở thư mục gốc WareMap:
 
 ```powershell
 $pgPort = 5432
@@ -70,7 +70,7 @@ Các lệnh POST dùng cookie phiên và CSRF như I1-02. `POST /api/v1/registra
 
 ## Đăng nhập và quyền kho (I1-02)
 
-Sau khi nâng cấp DB cũ lên V006, chạy lại lệnh cấp quyền ở mục 1. Tài khoản ứng dụng có email trong `waremap.users` và mã băm PBKDF2 của Spring Security trong `waremap_auth.credentials`.
+Sau khi nâng cấp DB cũ lên V007, chạy lại lệnh cấp quyền ở mục 1. Tài khoản ứng dụng có email trong `waremap.users` và mã băm PBKDF2 của Spring Security trong `waremap_auth.credentials`.
 
 Chủ doanh vào **Nhân viên** và chọn **Mời nhân viên** để gán vai trò theo kho. Sao chép liên kết vừa tạo và gửi riêng cho người nhận. Liên kết dùng một lần trong 72 giờ. Nếu mất liên kết, thu hồi lời mời rồi tạo lại. Nhân viên mới đặt mật khẩu từ 12 ký tự. Người đã có tài khoản xác nhận bằng mật khẩu hiện tại.
 
@@ -81,7 +81,15 @@ Gói đang hiệu lực giới hạn số thành viên, tính cả thành viên 
 - `GET /api/v1/me` trả `userId`, `email`, `platformAdmin`, `managedOrganizations` và `warehouses`. Mỗi kho trong danh sách có quyền xem, kèm `orgId`, `warehouseId`, `orgName`, `warehouseName`, `roleCode`, `canWrite`, `canApprove`.
 - `GET /api/v1/organizations/{orgId}/warehouses/{warehouseId}/permissions?action=APPROVE` kiểm tra quyền cụ thể. Hỗ trợ `VIEW` (mặc định), `WRITE`, `APPROVE`. Phiên hết hiệu lực trả 401, thiếu quyền trả 403. Khi ghi dữ liệu, lấy actor từ `@AuthenticationPrincipal WareMapUser` và kiểm tra lại quyền trong thao tác ghi.
 
-Để chạy lại `WarehouseSessionTests`, dùng DB riêng tên `wm_test_…` đã chạy V001–V006, `grant_backend.sql` và [bộ nghiệm thu SQL](database/README.md#chạy-nghiệm-thu). Đặt ba biến `WAREMAP_DB_*` tại mục 2 trỏ tới DB thử với login backend. Trong phiên kiểm thử, đặt thêm `WAREMAP_TEST_ADMIN` và `WAREMAP_TEST_ADMIN_PASSWORD` cho tài khoản nạp fixture. Chạy `.\mvnw.cmd verify` trong `backend/`. Maven bỏ qua ca tích hợp khi thiếu `WAREMAP_TEST_ADMIN`.
+Để chạy lại `WarehouseSessionTests`, dùng DB riêng tên `wm_test_…` đã chạy V001–V007, `grant_backend.sql` và [bộ nghiệm thu SQL](database/README.md#chạy-nghiệm-thu). Đặt ba biến `WAREMAP_DB_*` tại mục 2 trỏ tới DB thử với login backend. Trong phiên kiểm thử, đặt thêm `WAREMAP_TEST_ADMIN` và `WAREMAP_TEST_ADMIN_PASSWORD` cho tài khoản nạp fixture. Chạy `.\mvnw.cmd verify` trong `backend/`. Maven bỏ qua ca tích hợp khi thiếu `WAREMAP_TEST_ADMIN`.
+
+## Ngành hàng và nhật ký quản trị (I1-03)
+
+Chủ doanh đăng nhập, mở **Kho của tôi**, chọn ngành tại đúng doanh nghiệp và bấm **Xác nhận ngành hàng**. Khi đổi ngành, nhập lý do và xác nhận. Người dùng khác thấy ngành và danh mục gợi ý khi đăng nhập, quay lại cửa sổ hoặc bấm **Tải lại quyền**. Dữ liệu kho đã phát sinh được giữ nguyên.
+
+- `GET /api/v1/me` trả thêm `organizationSettings` cho các doanh nghiệp còn quyền truy cập. Mỗi phần tử gồm `orgId`, `orgName`, `industryCode` và `revision`.
+- `PUT /api/v1/organizations/{orgId}/industry` nhận `revision`, `industryCode` (`mom-baby` hoặc `cosmetics`) và `reason` khi đổi ngành. Gửi cookie và CSRF như I1-02. Thành công trả 204. Nếu phiên bản đã cũ và lựa chọn khác cấu hình hiện tại, tải lại sau lỗi 409.
+- **Nhật ký quản trị** của Chủ doanh dùng `GET /api/v1/organizations/{orgId}/audit` để xem lịch sử cấp quyền và cấu hình trong doanh nghiệp. Quản trị WareMap tra lịch sử đăng ký qua `GET /api/v1/admin/audit`. Cả hai API hỗ trợ `page` và `size`.
 
 ## Quy ước API dùng chung
 

@@ -49,6 +49,10 @@ public final class GlobalExceptionHandler extends ResponseEntityExceptionHandler
     public ResponseEntity<Object> databaseError(DataAccessException error, HttpServletRequest request) {
         if (error.getMostSpecificCause() instanceof java.sql.SQLException sql && sql.getSQLState() != null) {
             ApiException problem = switch (sql.getSQLState()) {
+                case "P1201" -> new ApiException(HttpStatus.BAD_REQUEST, "INVALID_INDUSTRY",
+                        "Ngành hàng không được hỗ trợ.");
+                case "P1202" -> new ApiException(HttpStatus.BAD_REQUEST, "REASON_REQUIRED",
+                        "Hãy nhập lý do đổi ngành hàng.");
                 case "P1101" -> new ApiException(HttpStatus.FORBIDDEN, "ADMIN_REQUIRED",
                         "Thao tác này cần quyền Quản trị WareMap.");
                 case "P1102" -> new ApiException(HttpStatus.NOT_FOUND, "REQUEST_NOT_FOUND",

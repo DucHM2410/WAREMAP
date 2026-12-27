@@ -157,6 +157,11 @@ class WarehouseSessionTests {
             var edit = Map.of("revision", member.path("revision").asString(), "roles", Map.of(b, "STAFF"));
             write(employee, "PUT", target + "/roles", edit, 403);
             write(owner, "PUT", target + "/roles", edit, 204);
+            var roleEvent = get(owner, "/organizations/" + org + "/audit", 200).path("items").get(0);
+            assertThat(roleEvent.path("action").asString()).isEqualTo("CHANGE_ROLES");
+            assertThat(roleEvent.path("actorId").asString()).isEqualTo(ownerId.toString());
+            assertThat(roleEvent.path("roles").path(b.toString()).asString()).isEqualTo("STAFF");
+            assertThat(roleEvent.path("previousRoles").path(a.toString()).asString()).isEqualTo("MANAGER");
             write(owner, "PUT", target + "/roles", edit, 409);
             get(employee, sites + a + "/permissions", 403);
             get(employee, sites + b + "/permissions?action=WRITE", 200);
@@ -319,6 +324,11 @@ class WarehouseSessionTests {
                         .param(UUID.fromString(id)).query(Long.class).single()).isOne();
             }
             var approved = write(applicant, "POST", submit + "/status", lookup, 200);
+            var approval = get(admin, "/admin/audit", 200).path("items").get(0);
+            assertThat(approval.path("action").asString()).isEqualTo("APPROVE_REQUEST");
+            assertThat(approval.path("objectId").asString()).isEqualTo(id);
+            assertThat(approval.path("actorEmail").asString()).isNotBlank();
+            get(admin, "/organizations/" + org + "/audit", 403);
             assertThat(approved.path("planCode").asString()).isEqualTo("free");
             assertThat(approved.has("token")).isFalse();
             write(applicant, "POST", "/invitations/preview", Map.of("token", invitation), 200);
@@ -364,6 +374,83 @@ class WarehouseSessionTests {
             assertThat(rejected.path("status").asString()).isEqualTo("REJECTED");
             assertThat(fixture.sql("SELECT count(*) FROM organizations WHERE name=?")
                     .param(company).query(Long.class).single()).isOne();
+        }
+    }
+
+    @Test
+    void industryFollowsTheOrganizationAcrossDevicesAndOnlyOwnersCanManageIt() throws Exception {
+        String url = System.getenv("WAREMAP_DB_URL");
+        String database = runtime.sql("SELECT current_database()").query(String.class).single();
+        assertThat(database).matches("wm_test_[a-z0-9_]+");
+        assertThat(url).endsWith("/" + database);
+        try (var connection = DriverManager.getConnection(url, System.getenv("WAREMAP_TEST_ADMIN"),
+                     System.getenv("WAREMAP_TEST_ADMIN_PASSWORD"));
+             var owner = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+             var employee = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+             var device = HttpClient.newBuilder().cookieHandler(new CookieManager()).build()) {
+            var fixture = JdbcClient.create(new SingleConnectionDataSource(connection, true));
+            fixture.sql("SET search_path = wm_test, waremap, pg_catalog").update();
+            String key = "industry" + UUID.randomUUID();
+            fixture.sql("SELECT setup(?)").param(key).query().singleRow();
+            UUID org = ref(fixture, key, "org");
+            UUID originalSku = fixture.sql("SELECT id FROM skus WHERE org_id=?")
+                    .param(org).query(UUID.class).single();
+            UUID actor = ref(fixture, key, "owner");
+            UUID other = fixture.sql("SELECT org_id FROM warehouses WHERE id=?")
+                    .param(ref(fixture, key, "C")).query(UUID.class).single();
+            String password = UUID.randomUUID().toString();
+            fixture.sql("INSERT INTO waremap_auth.credentials(user_id,password_hash) VALUES (?,?),(?,?)")
+                    .params(actor, encoder.encode(password), ref(fixture, key, "staff"), encoder.encode(password)).update();
+            String login = "/auth/login";
+            String ownerCredentials = "email=" + key + "owner@test.invalid&password=" + password;
+            String employeeCredentials = "email=" + key + "staff@test.invalid&password=" + password;
+            String root = "/organizations/" + org;
+            String industry = root + "/industry";
+            String audit = root + "/audit";
+            get(employee, audit, 401);
+            post(owner, login, ownerCredentials, true, 204);
+            var initial = get(owner, "/me", 200).path("organizationSettings");
+            assertThat(initial.size()).isOne();
+            assertThat(initial.get(0).path("orgId").asString()).isEqualTo(org.toString());
+            String revision = initial.get(0).path("revision").asString();
+            var select = Map.of("revision", revision, "industryCode", "cosmetics");
+            write(owner, "PUT", "/organizations/" + other + "/industry", select, 403);
+            get(owner, "/organizations/" + other + "/audit", 403);
+            get(owner, "/admin/audit", 403);
+            write(owner, "PUT", industry, Map.of("revision", revision, "industryCode", "unknown"), 400);
+            write(owner, "PUT", industry, select, 204);
+            write(owner, "PUT", industry, select, 204);
+            var saved = get(owner, "/me", 200).path("organizationSettings").get(0);
+            assertThat(saved.path("industryCode").asString()).isEqualTo("cosmetics");
+            post(owner, "/auth/logout", "", true, 204);
+            post(employee, login, employeeCredentials, true, 204);
+            assertThat(get(employee, "/me", 200).path("organizationSettings").get(0)).isEqualTo(saved);
+            get(employee, audit, 403);
+            write(employee, "PUT", industry, select, 403);
+            post(device, login, ownerCredentials, true, 204);
+            assertThat(get(device, "/me", 200).path("organizationSettings").get(0)).isEqualTo(saved);
+            write(device, "PUT", industry, Map.of("revision", revision, "industryCode", "mom-baby",
+                    "reason", "Stale selection"), 409);
+            String next = saved.path("revision").asString();
+            write(device, "PUT", industry, Map.of("revision", next, "industryCode", "mom-baby"), 400);
+            write(device, "PUT", industry, Map.of("revision", next, "industryCode", "mom-baby",
+                    "reason", "Correct selection"), 204);
+            assertThat(get(employee, "/me", 200).path("organizationSettings").get(0)
+                    .path("industryCode").asString()).isEqualTo("mom-baby");
+            var log = get(device, audit + "?size=1", 200);
+            assertThat(log.path("totalItems").asInt()).isEqualTo(2);
+            var change = log.path("items").get(0);
+            assertThat(change.path("actorId").asString()).isEqualTo(actor.toString());
+            assertThat(change.path("occurredAt").asString()).isNotBlank();
+            assertThat(change.path("industry").asString()).isEqualTo("mom-baby");
+            assertThat(change.path("previousIndustry").asString()).isEqualTo("cosmetics");
+            assertThat(change.path("reason").asString()).isEqualTo("Correct selection");
+            assertThat(get(device, audit + "?page=2&size=1", 200).path("items").get(0)
+                    .path("action").asString()).isEqualTo("SET_INDUSTRY");
+            assertThat(fixture.sql("SELECT id FROM skus WHERE org_id=?")
+                    .param(org).query(UUID.class).single()).isEqualTo(originalSku);
+            assertThat(fixture.sql("SELECT count(*) FROM organizations WHERE id=? AND industry_code IS NULL")
+                    .param(other).query(Long.class).single()).isOne();
         }
     }
 

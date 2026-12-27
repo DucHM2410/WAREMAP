@@ -58,6 +58,9 @@ class SecurityConfiguration {
                                 "/api/v1/admin/registrations/*/review").authenticated()
                         .requestMatchers("/api/v1/organizations/{orgId}/staff",
                                 "/api/v1/organizations/{orgId}/staff/**").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/organizations/{orgId}/industry").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/audit",
+                                "/api/v1/organizations/{orgId}/audit").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/me",
                                 "/api/v1/organizations/{orgId}/warehouses/{warehouseId}/permissions").authenticated()
                         .anyRequest().denyAll())
