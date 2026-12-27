@@ -49,6 +49,26 @@ public final class GlobalExceptionHandler extends ResponseEntityExceptionHandler
     public ResponseEntity<Object> databaseError(DataAccessException error, HttpServletRequest request) {
         if (error.getMostSpecificCause() instanceof java.sql.SQLException sql && sql.getSQLState() != null) {
             ApiException problem = switch (sql.getSQLState()) {
+                case "P2009" -> new ApiException(HttpStatus.NOT_FOUND, "RECEIPT_NOT_FOUND",
+                        "Không tìm thấy phiếu nhập tại kho này.");
+                case "P2010" -> new ApiException(HttpStatus.CONFLICT, "RECEIPT_NOT_DRAFT",
+                        "Phiếu đã được xử lý. Chỉ có thể hủy phiếu nháp.");
+                case "P2001" -> new ApiException(HttpStatus.FORBIDDEN, "ACCESS_DENIED",
+                        "Bạn cần quyền ghi tại kho nhận.");
+                case "P2002" -> new ApiException(HttpStatus.BAD_REQUEST, "INVALID_SUPPLIER",
+                        "Hãy kiểm tra nhà cung cấp của doanh nghiệp.");
+                case "P2003" -> new ApiException(HttpStatus.CONFLICT, "SUPPLIER_CODE_IN_USE",
+                        "Mã nhà cung cấp đã tồn tại.");
+                case "P2004" -> new ApiException(HttpStatus.BAD_REQUEST, "INVALID_RECEIPT_ITEM",
+                        "Hãy kiểm tra lại sản phẩm, lô và quy cách đóng gói.");
+                case "P2005" -> new ApiException(HttpStatus.BAD_REQUEST, "INVALID_RECEIPT",
+                        "Hãy kiểm tra ngày, chứng từ nguồn và dòng hàng của phiếu nhập.");
+                case "P2006" -> new ApiException(HttpStatus.CONFLICT, "RECEIPT_KEY_REUSED",
+                        "Mã yêu cầu đã được dùng cho phiếu nhập khác.");
+                case "P2007" -> new ApiException(HttpStatus.CONFLICT, "LOT_EXPIRY_MISMATCH",
+                        "Hạn dùng khác với hồ sơ lô. Hãy đối chiếu trước khi lưu.");
+                case "P2008" -> new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CARTON_QUANTITY",
+                        "Số lượng từng thùng phải là số nguyên dương và phù hợp quy cách.");
                 case "P1201" -> new ApiException(HttpStatus.BAD_REQUEST, "INVALID_INDUSTRY",
                         "Ngành hàng không được hỗ trợ.");
                 case "P1202" -> new ApiException(HttpStatus.BAD_REQUEST, "REASON_REQUIRED",

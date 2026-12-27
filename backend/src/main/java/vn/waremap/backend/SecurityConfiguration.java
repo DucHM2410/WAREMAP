@@ -59,6 +59,16 @@ class SecurityConfiguration {
                         .requestMatchers("/api/v1/organizations/{orgId}/staff",
                                 "/api/v1/organizations/{orgId}/staff/**").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/organizations/{orgId}/industry").authenticated()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/organizations/{orgId}/warehouses/{warehouseId}/receiving/receipts",
+                                "/api/v1/organizations/{orgId}/warehouses/{warehouseId}/receiving/receipts/{receiptId}",
+                                "/api/v1/organizations/{orgId}/warehouses/{warehouseId}/receiving/suppliers",
+                                "/api/v1/organizations/{orgId}/warehouses/{warehouseId}/receiving/skus",
+                                "/api/v1/organizations/{orgId}/warehouses/{warehouseId}/receiving/skus/{skuId}/options").authenticated()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/organizations/{orgId}/warehouses/{warehouseId}/receiving/receipts/{receiptId}/cancel",
+                                "/api/v1/organizations/{orgId}/warehouses/{warehouseId}/receiving/suppliers",
+                                "/api/v1/organizations/{orgId}/warehouses/{warehouseId}/receiving/receipts").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/audit",
                                 "/api/v1/organizations/{orgId}/audit").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/me",
