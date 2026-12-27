@@ -2,6 +2,14 @@
 BEGIN;
 GRANT USAGE ON SCHEMA waremap TO :"backend_role";
 GRANT EXECUTE ON FUNCTION
+    waremap.supplier_receipts(uuid,uuid,uuid,text,text,integer,integer),
+    waremap.supplier_receipt_detail(uuid,uuid,uuid,uuid),
+    waremap.cancel_supplier_receipt(uuid,uuid,uuid,uuid),
+    waremap.receipt_suppliers(uuid,uuid,uuid,text),
+    waremap.create_supplier(uuid,uuid,uuid,text,text),
+    waremap.receipt_skus(uuid,uuid,uuid,text),
+    waremap.receipt_sku_options(uuid,uuid,uuid,uuid),
+    waremap.create_supplier_receipt(uuid,uuid,uuid,uuid,uuid,date,text,jsonb),
     waremap.organization_settings(uuid),
     waremap.set_industry(uuid,uuid,uuid,text,text),
     waremap.management_audit(uuid,uuid),
