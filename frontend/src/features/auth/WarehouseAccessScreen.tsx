@@ -6,6 +6,7 @@ import StaffDirectory, { staffRoleNames } from "../account/StaffDirectory"
 import OrganizationIndustry, { type OrganizationSettings } from "../account/OrganizationIndustry"
 import ManagementAudit from "../account/ManagementAudit"
 import RegistrationQueue from "./RegistrationQueue"
+import Receiving from "../receiving/ReceivingScreen"
 import { type Grant } from "./registration"
 
 const roleNames = {
@@ -38,13 +39,15 @@ export default function WarehouseAccessScreen({ onExit }: { onExit: (expired: bo
   const [revision, setRevision] = useState(0)
   const [signingOut, setSigningOut] = useState(false)
   const [organization, setOrganization] = useState("")
-  const [tab, setTab] = useState<"warehouses" | "staff" | "audit">("warehouses")
+  const [tab, setTab] = useState<"warehouses" | "receiving" | "staff" | "audit">("warehouses")
   const [platformAudit, setPlatformAudit] = useState(false)
   const [showWarehouses, setShowWarehouses] = useState(false)
   const reviewing = profile?.platformAdmin && !showWarehouses
   const managed = profile?.managedOrganizations ?? []
   const selectedOrg = managed.find(item => item.orgId === organization) ?? managed[0]
-  const managementOpen = !reviewing && tab !== "warehouses" && selectedOrg
+  const writable = profile?.warehouses.filter(w => w.canWrite) ?? []
+  const receiving = !reviewing && tab === "receiving" && writable.length > 0
+  const managementOpen = !reviewing && (tab === "staff" || tab === "audit") && selectedOrg
   const selectedWarehouses = profile?.warehouses.filter(w => w.orgId === selectedOrg?.orgId) ?? []
   const expired = useEffectEvent(() => onExit(true))
 
@@ -85,7 +88,7 @@ export default function WarehouseAccessScreen({ onExit }: { onExit: (expired: bo
 
   return (
     <main id="main-content" className="min-h-screen bg-slate-50 px-5 py-8 text-slate-900">
-      <div className="mx-auto max-w-3xl">
+      <div className={receiving ? "mx-auto max-w-5xl" : "mx-auto max-w-3xl"}>
         <header className="flex items-center justify-between gap-3 border-b border-slate-200 pb-5">
           <Brand />
           <Button variant="ghost" onClick={signOut} disabled={signingOut}>
@@ -103,14 +106,16 @@ export default function WarehouseAccessScreen({ onExit }: { onExit: (expired: bo
             <button className={platformAudit ? "active" : ""} aria-pressed={platformAudit} onClick={() => setPlatformAudit(true)}>Nhật ký quản trị</button>
           </nav>
         )}
-        {!reviewing && selectedOrg && (
+        {!reviewing && (selectedOrg || writable.length > 0) && (
           <nav className="tabs mt-6 w-fit max-w-full flex-wrap" aria-label="Quản lý doanh nghiệp">
             <button className={tab === "warehouses" ? "active" : ""} aria-pressed={tab === "warehouses"} onClick={() => setTab("warehouses")}>Kho của tôi</button>
-            <button className={tab === "staff" ? "active" : ""} aria-pressed={tab === "staff"} onClick={() => setTab("staff")}>Nhân viên</button>
-            <button className={tab === "audit" ? "active" : ""} aria-pressed={tab === "audit"} onClick={() => setTab("audit")}>Nhật ký quản trị</button>
+            {writable.length > 0 && <button className={receiving ? "active" : ""} aria-pressed={receiving} onClick={() => setTab("receiving")}>Phiếu nhập</button>}
+            {selectedOrg && <button className={tab === "staff" ? "active" : ""} aria-pressed={tab === "staff"} onClick={() => setTab("staff")}>Nhân viên</button>}
+            {selectedOrg && <button className={tab === "audit" ? "active" : ""} aria-pressed={tab === "audit"} onClick={() => setTab("audit")}>Nhật ký quản trị</button>}
           </nav>
         )}
-        <div className="my-7 flex flex-wrap items-center justify-between gap-4">
+        {receiving && <Receiving key={profile?.userId} warehouses={writable} onExpired={() => onExit(true)} />}
+        {!receiving && <div className="my-7 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold">{reviewing ? "Quản trị WareMap" : managementOpen ? selectedOrg.orgName : "Quyền truy cập kho"}</h1>
             {reviewing && !platformAudit && <p className="mt-2 font-medium">Yêu cầu đăng ký sử dụng</p>}
@@ -123,7 +128,7 @@ export default function WarehouseAccessScreen({ onExit }: { onExit: (expired: bo
           )) : <Button variant="secondary" onClick={() => setRevision(value => value + 1)} disabled={signingOut}>
             <RefreshCw size={16} /> Tải lại quyền
           </Button>}
-        </div>
+        </div>}
         {message && <p role="alert" className="mb-4 text-red-800">{message}</p>}
         {!profile && !message && <p role="status">Đang kiểm tra quyền…</p>}
         {reviewing && (platformAudit
@@ -137,7 +142,7 @@ export default function WarehouseAccessScreen({ onExit }: { onExit: (expired: bo
           <StaffDirectory key={selectedOrg.orgId} orgId={selectedOrg.orgId}
             warehouses={selectedWarehouses} onExpired={() => onExit(true)} />
         )}
-        {!reviewing && !managementOpen && (
+        {!reviewing && !managementOpen && !receiving && (
           <div className="grid gap-4">
             {profile?.organizationSettings?.map(settings => (
               <OrganizationIndustry key={settings.orgId + settings.revision} settings={settings}
