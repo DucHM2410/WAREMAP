@@ -9,12 +9,18 @@ Schema `waremap` triển khai 37 bảng nghiệp vụ theo ERD và từ điển 
 | 1 | `V001__iter1_foundation_and_opening.sql` | Doanh nghiệp, người dùng và quyền theo kho. Kho, kệ, tầng và ô. SKU, lô, quy cách có phiên bản, tồn theo ô, sổ tồn và ghi tồn đầu kỳ. |
 | 2 | `V002__iter2_receiving_count_and_capacity.sql` | QR, thùng, biên bản thực đếm, ngoại lệ, cất hàng, kiểm sức chứa, xuất hàng, FEFO và kiểm kê. |
 | 3 | `V003__iter3_transfers_and_integrity.sql` | Đóng và gửi thùng, giữ tồn tại ô nguồn, nhận và xác minh tại kho đích, nhận điều chỉnh, thông báo và ràng buộc toàn vẹn bổ sung. |
+| 1 | `V004__account_authentication.sql` | Đăng nhập, thu hồi phiên và đọc quyền kho. Schema riêng `waremap_auth` lưu mã băm mật khẩu và mã phiên bản để thu hồi phiên. |
+| 1 | `V005__staff_membership.sql` | Mời nhân viên, nhận lời mời, gán quyền từng kho và khóa thành viên theo doanh nghiệp. |
+| 1 | `V006__registration_review.sql` | Tiếp nhận hồ sơ, xét duyệt, cấp gói, giới hạn kho và kích hoạt Chủ doanh. |
+| 1 | `V007__organization_industry_and_audit.sql` | Cấu hình ngành theo doanh nghiệp và phân quyền xem nhật ký quản trị. |
+| 2 | `V008__supplier_receipt_drafts.sql` | Tra cứu danh mục nhập, tạo nhà cung cấp và lập phiếu nháp kèm nhãn từng thùng. |
+| 2 | `V009__supplier_receipt_management.sql` | Danh sách và chi tiết phiếu nhập theo kho, hủy nháp và thu hồi QR. |
 
-Dùng PostgreSQL 18. Ba file này là bộ khởi tạo cho database mới. Nếu môi trường lâu dài đã dùng bộ 10 file trước, giữ lịch sử đó và lập migration tiếp nối cho môi trường ấy. Sau khi một migration đã áp dụng vào môi trường chung, thay đổi mới được thêm bằng một phiên bản mới. Flyway lưu các phiên bản đã chạy cùng checksum. [Tài liệu Flyway về versioned migrations](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/versioned-migrations)
+Dùng PostgreSQL 18. Chín file này là bộ khởi tạo cho database mới. Nếu môi trường lâu dài đã dùng bộ 10 file trước, giữ lịch sử đó và lập migration tiếp nối cho môi trường ấy. Sau khi một migration đã áp dụng vào môi trường chung, thay đổi mới được thêm bằng một phiên bản mới. Flyway lưu các phiên bản đã chạy cùng checksum. [Tài liệu Flyway về versioned migrations](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/versioned-migrations)
 
 ### Áp dụng bằng Flyway
 
-Repo có Maven project tại `database/pom.xml` để chạy Flyway. Các bước tạo PostgreSQL local, cấp tài khoản, chạy ba migration và xác nhận kết quả nằm trong [Hướng dẫn Flyway cho Lâm, Hùng và Đức](FLYWAY_LOCAL.md).
+Repo có Maven project tại `database/pom.xml` để chạy Flyway. Các bước tạo PostgreSQL local, cấp tài khoản, chạy chín migration và xác nhận kết quả nằm trong [Hướng dẫn Flyway cho Lâm, Hùng và Đức](FLYWAY_LOCAL.md).
 
 Flyway giữ bảng lịch sử trong `public`, còn dữ liệu WareMap nằm trong `waremap`. Giao dịch của Flyway áp dụng toàn bộ SQL của từng iter hoặc hoàn tác iter nếu có lỗi. [Tài liệu Flyway về giao dịch migration](https://documentation.red-gate.com/flyway/flyway-concepts/migrations)
 
@@ -35,13 +41,13 @@ Tài khoản chạy migration sở hữu schema. Cấp quyền gọi các lệnh
 psql -X -d waremap -v backend_role=waremap_backend -f database/grant_backend.sql
 ```
 
-Backend truyền `actor` lấy từ phiên đăng nhập đã xác thực. Quyền gọi hàm là quyền của backend. Mỗi hàm công khai kiểm tra phạm vi kho khi thao tác. Mã QR chỉ nhận diện lô, thùng hoặc ô. Việc cấp tài khoản, tạo dữ liệu danh mục, mở chứng từ nháp và đồng bộ người dùng cần được tích hợp ở lớp dịch vụ với quyền riêng phù hợp.
+Backend truyền `actor` lấy từ phiên đăng nhập đã xác thực. Quyền gọi hàm là quyền của backend. Mỗi hàm công khai kiểm tra phạm vi kho khi thao tác. Mã QR chỉ nhận diện lô, thùng hoặc ô. V008 cấp quyền tạo nhà cung cấp và lập phiếu nhập nháp qua các hàm riêng. Các API này dùng SKU, lô và quy cách đã có trong danh mục doanh nghiệp.
 
 ## Database dùng trong nhóm
 
 - Lâm, Hùng và Đức phát triển trên PostgreSQL riêng, dùng cùng bộ migration trong Git. Mỗi người có thể tự nạp dữ liệu thử và thử thay đổi trên nhánh của mình.
 - Khi cần thử liên máy hoặc ghép kho gửi với kho nhận, dùng một PostgreSQL staging trên cloud với dữ liệu thử. Sau khi PR được merge, một job triển khai hoặc một người phụ trách chạy Flyway cho staging. Cấu hình staging trên backend và giữ thông tin kết nối ngoài Git.
-- Thêm migration theo phiên bản mới sau `V003`. Khi hai PR cùng có migration, chốt thứ tự trước khi merge. Đưa dữ liệu mẫu dùng chung vào script seed riêng để nhóm có thể tạo lại cùng kịch bản ở máy cá nhân.
+- Thêm migration theo phiên bản mới sau `V009`. Khi hai PR cùng có migration, chốt thứ tự trước khi merge. Đưa dữ liệu mẫu dùng chung vào script seed riêng để nhóm có thể tạo lại cùng kịch bản ở máy cá nhân.
 
 ## Hợp đồng ghi tồn
 
