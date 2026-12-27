@@ -8,7 +8,7 @@
 
 ## 1. Chuẩn bị PostgreSQL
 
-Làm theo [hướng dẫn Flyway local](database/FLYWAY_LOCAL.md) để tạo `waremap_local` và chạy bảy migration. Sau đó, dùng tài khoản quản trị PostgreSQL để tạo login `waremap_backend` và dùng tài khoản sở hữu schema để cấp quyền theo script trong repo. Chạy các lệnh dưới đây ở thư mục gốc WareMap:
+Làm theo [hướng dẫn Flyway local](database/FLYWAY_LOCAL.md) để tạo `waremap_local` và chạy chín migration. Sau đó, dùng tài khoản quản trị PostgreSQL để tạo login `waremap_backend` và dùng tài khoản sở hữu schema để cấp quyền theo script trong repo. Chạy các lệnh dưới đây ở thư mục gốc WareMap:
 
 ```powershell
 $pgPort = 5432
@@ -70,7 +70,7 @@ Các lệnh POST dùng cookie phiên và CSRF như I1-02. `POST /api/v1/registra
 
 ## Đăng nhập và quyền kho (I1-02)
 
-Sau khi nâng cấp DB cũ lên V007, chạy lại lệnh cấp quyền ở mục 1. Tài khoản ứng dụng có email trong `waremap.users` và mã băm PBKDF2 của Spring Security trong `waremap_auth.credentials`.
+Sau khi nâng cấp DB cũ lên V009, chạy lại lệnh cấp quyền ở mục 1. Tài khoản ứng dụng có email trong `waremap.users` và mã băm PBKDF2 của Spring Security trong `waremap_auth.credentials`.
 
 Chủ doanh vào **Nhân viên** và chọn **Mời nhân viên** để gán vai trò theo kho. Sao chép liên kết vừa tạo và gửi riêng cho người nhận. Liên kết dùng một lần trong 72 giờ. Nếu mất liên kết, thu hồi lời mời rồi tạo lại. Nhân viên mới đặt mật khẩu từ 12 ký tự. Người đã có tài khoản xác nhận bằng mật khẩu hiện tại.
 
@@ -81,7 +81,7 @@ Gói đang hiệu lực giới hạn số thành viên, tính cả thành viên 
 - `GET /api/v1/me` trả `userId`, `email`, `platformAdmin`, `managedOrganizations` và `warehouses`. Mỗi kho trong danh sách có quyền xem, kèm `orgId`, `warehouseId`, `orgName`, `warehouseName`, `roleCode`, `canWrite`, `canApprove`.
 - `GET /api/v1/organizations/{orgId}/warehouses/{warehouseId}/permissions?action=APPROVE` kiểm tra quyền cụ thể. Hỗ trợ `VIEW` (mặc định), `WRITE`, `APPROVE`. Phiên hết hiệu lực trả 401, thiếu quyền trả 403. Khi ghi dữ liệu, lấy actor từ `@AuthenticationPrincipal WareMapUser` và kiểm tra lại quyền trong thao tác ghi.
 
-Để chạy lại `WarehouseSessionTests`, dùng DB riêng tên `wm_test_…` đã chạy V001–V007, `grant_backend.sql` và [bộ nghiệm thu SQL](database/README.md#chạy-nghiệm-thu). Đặt ba biến `WAREMAP_DB_*` tại mục 2 trỏ tới DB thử với login backend. Trong phiên kiểm thử, đặt thêm `WAREMAP_TEST_ADMIN` và `WAREMAP_TEST_ADMIN_PASSWORD` cho tài khoản nạp fixture. Chạy `.\mvnw.cmd verify` trong `backend/`. Maven bỏ qua ca tích hợp khi thiếu `WAREMAP_TEST_ADMIN`.
+Để chạy lại `WarehouseSessionTests` và `ReceivingTests`, dùng DB riêng tên `wm_test_…` đã chạy V001–V009, `grant_backend.sql` và [bộ nghiệm thu SQL](database/README.md#chạy-nghiệm-thu). Đặt ba biến `WAREMAP_DB_*` tại mục 2 trỏ tới DB thử với login backend. Trong phiên kiểm thử, đặt thêm `WAREMAP_TEST_ADMIN` và `WAREMAP_TEST_ADMIN_PASSWORD` cho tài khoản nạp fixture. Chạy `.\mvnw.cmd verify` trong `backend/`. Maven bỏ qua ca tích hợp khi thiếu `WAREMAP_TEST_ADMIN`.
 
 ## Ngành hàng và nhật ký quản trị (I1-03)
 
@@ -90,6 +90,45 @@ Chủ doanh đăng nhập, mở **Kho của tôi**, chọn ngành tại đúng d
 - `GET /api/v1/me` trả thêm `organizationSettings` cho các doanh nghiệp còn quyền truy cập. Mỗi phần tử gồm `orgId`, `orgName`, `industryCode` và `revision`.
 - `PUT /api/v1/organizations/{orgId}/industry` nhận `revision`, `industryCode` (`mom-baby` hoặc `cosmetics`) và `reason` khi đổi ngành. Gửi cookie và CSRF như I1-02. Thành công trả 204. Nếu phiên bản đã cũ và lựa chọn khác cấu hình hiện tại, tải lại sau lỗi 409.
 - **Nhật ký quản trị** của Chủ doanh dùng `GET /api/v1/organizations/{orgId}/audit` để xem lịch sử cấp quyền và cấu hình trong doanh nghiệp. Quản trị WareMap tra lịch sử đăng ký qua `GET /api/v1/admin/audit`. Cả hai API hỗ trợ `page` và `size`.
+
+## Lập phiếu nhập nhà cung cấp (I2-01)
+
+Dùng cookie đăng nhập và chọn kho có `canWrite=true` từ `GET /api/v1/me`. Các đường dẫn dưới đây có tiền tố `/api/v1/organizations/{orgId}/warehouses/{warehouseId}/receiving`. Mọi POST dùng JSON và header `X-CSRF-TOKEN` lấy sau khi đăng nhập.
+
+| Phương thức | Đường dẫn | Kết quả |
+| --- | --- | --- |
+| GET | `/suppliers?q=...&page=1&size=20` | Tìm nhà cung cấp đang hoạt động theo mã hoặc tên. |
+| POST | `/suppliers` | Tạo nhà cung cấp dùng chung trong doanh nghiệp với `{"code":"NCC01","name":"Nhà cung cấp thử"}`. Mã trùng trả 409. |
+| GET | `/skus?q=...&page=1&size=20` | Tìm SKU đang hoạt động theo mã hoặc tên, kèm đơn vị cơ sở. |
+| GET | `/skus/{skuId}/options` | Lấy danh sách lô, hạn dùng và quy cách đóng gói của SKU. |
+| POST | `/receipts` | Lưu phiếu nháp và trả mã phiếu, các dòng và nhãn QR từng thùng. |
+| GET | `/receipts?q=...&status=DRAFT&page=1&size=10` | Tìm theo mã phiếu, chứng từ hoặc nhà cung cấp. Có thể bỏ bộ lọc trạng thái hoặc chọn `DRAFT`, `PROCESSING`, `CLOSED`, `CANCELED`. |
+| GET | `/receipts/{receiptId}` | Mở chi tiết tại kho nhận. Mã QR đã thu hồi trả về `null`. |
+| POST | `/receipts/{receiptId}/cancel` | Hủy toàn bộ phiếu nháp và thu hồi các nhãn. Không cần body. Trả 204 kể cả khi đã hủy, 409 nếu đã bắt đầu xử lý. |
+
+**Thử trên web**. Đăng nhập tài khoản có quyền ghi, mở **Phiếu nhập**, chọn kho, bấm **Lập phiếu nhập**. Chọn nhà cung cấp hoặc thêm mới, nhập chứng từ nguồn, chọn sản phẩm, lô và quy cách. Nhập số lượng từng thùng rồi bấm **Lưu phiếu nháp**. Mở **Xem và tải QR** để tải ảnh PNG. Từ chi tiết, chọn **Hủy phiếu nháp** và xác nhận nếu cần. Hủy giữ lại lịch sử và không thể hoàn tác.
+
+Ví dụ tạo phiếu có hai thùng dự kiến lần lượt 10 và 5 đơn vị. Thay các ID và hạn dùng bằng dữ liệu tra cứu ở trên. Tạo UUID `requestKey` mới cho mỗi lần lập phiếu và giữ nguyên khi gửi lại cùng yêu cầu.
+
+```json
+{
+  "requestKey": "ade9f54e-dbe0-4290-ab78-54ab974f63af",
+  "supplierId": "0770ba91-7c4b-4ee5-8613-e7eebdfd0a13",
+  "plannedDate": "2026-12-27",
+  "sourceReference": "HD-001",
+  "lines": [{
+    "skuId": "1077067c-bdeb-4332-996b-2be07130fd03",
+    "lotId": "c176661a-a0c5-4bb8-b228-edcd73c5e465",
+    "expiryDate": "2027-12-27",
+    "packageProfileId": "8953ead8-ef64-40bf-b93b-4e7db03462cf",
+    "cartons": [10, 5]
+  }]
+}
+```
+
+Mỗi phiếu nhận 1–100 dòng, mỗi dòng có 1–100 thùng. Mỗi số trong `cartons` là một số nguyên dương tối đa 9 chữ số và tuân theo sức chứa của quy cách thùng nếu đã khai báo. Máy chủ tính `plannedQty` cho từng dòng. Dùng nguyên giá trị `data.lines[].cartons[].qrToken` để hiển thị QR. Trạng thái ban đầu là `DRAFT`. Lập phiếu chưa ghi kiểm nhận hay biến động tồn.
+
+Gửi lại cùng nội dung, người lập và mã yêu cầu trả lại kết quả tạo ban đầu. Dùng lại mã với nội dung hoặc người lập khác trả 409. Lô lệch hạn dùng trả 409. Thiếu quyền ghi tại kho trả 403. Nếu một dòng sai, toàn bộ phiếu và nhãn của lần lưu đó được hoàn tác.
 
 ## Quy ước API dùng chung
 
